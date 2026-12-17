@@ -1,5 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  experimental: {
+    agentUpgrade: "security",
+  },
   // SMTP uses Node networking; keep Nodemailer on the native server runtime.
   serverExternalPackages: ["nodemailer"],
   async headers() {
