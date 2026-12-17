@@ -39,9 +39,9 @@
     "zod": "^4.6.6"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "0.5.8",
-    "@playwright/test": "1.63.0",
-    "@stripe/cli": "1.54.1",
+    "@electric-sql/pglite": "0.6.3",
+    "@playwright/test": "1.66.0",
+    "@stripe/cli": "1.56.3",
     "@tailwindcss/postcss": "^4",
     "@types/node": "22.20.4",
     "@types/nodemailer": "8.0.2",
@@ -50,12 +50,12 @@
     "@types/react-dom": "19.3.0",
     "eslint": "^9",
     "eslint-config-next": "16.5.3",
-    "eslint-config-prettier": "^10.1.8",
-    "prettier": "^3.9.10",
+    "eslint-config-prettier": "^10.2.0",
+    "prettier": "^3.10.3",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "supabase": "^2.121.0",
     "tailwindcss": "^4",
-    "tsx": "4.23.15",
+    "tsx": "4.23.16",
     "typescript": "6.0.3"
   },
   "allowScripts": {
