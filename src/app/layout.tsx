@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { Barlow_Condensed, Birthstone, Source_Sans_3 } from "next/font/google";
+import { Barlow_Condensed, Barlow_Semi_Condensed, Birthstone, Orelega_One, Source_Sans_3 } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import type { ReactNode } from "react";
 
@@ -22,6 +23,37 @@ const birthstone = Birthstone({
   weight: "400",
   subsets: ["latin"],
   display: "swap",
+});
+
+const barlowSemiCondensed = Barlow_Semi_Condensed({
+  variable: "--font-barlow-semi-condensed",
+  weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
+  subsets: ["latin"],
+  preload: false,
+  display: "swap",
+});
+
+const orelegaOne = Orelega_One({
+  variable: "--font-orelega-one",
+  weight: "400",
+  subsets: ["latin"],
+  preload: false,
+  display: "swap",
+});
+
+const fineday = localFont({
+  src: "./fonts/Fineday-StyleOne.ttf",
+  variable: "--font-fineday",
+  weight: "400",
+  preload: false,
+});
+
+const meLy = localFont({
+  src: "./fonts/CDAMeLyDisplay-Bold.woff2",
+  variable: "--font-me-ly",
+  weight: "700",
+  preload: false,
 });
 
 const siteUrl = process.env.SITE_URL ?? "http://localhost:3000";
@@ -57,7 +89,10 @@ type RootLayoutProps = {
 
 export default function RootLayout({ children }: RootLayoutProps) {
   return (
-    <html lang="en" className={`${sourceSans.variable} ${birthstone.variable} ${barlowCondensed.variable} h-full antialiased`}>
+    <html
+      lang="en"
+      className={`${sourceSans.variable} ${birthstone.variable} ${barlowCondensed.variable} ${barlowSemiCondensed.variable} ${orelegaOne.variable} ${fineday.variable} ${meLy.variable} h-full antialiased`}
+    >
       <body className="flex min-h-full flex-col">{children}</body>
     </html>
   );
