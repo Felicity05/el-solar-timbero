@@ -84,7 +84,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
   }
 
   return (
-    <div data-payment-page className={`paper-surface mx-auto w-full overflow-clip border-x border-[#8b572e45] shadow-[0_0_60px_#35271935] ${!event ? "flex min-h-dvh flex-col" : ""}`}>
+    <div data-payment-page className={`paper-surface mx-auto w-full overflow-clip shadow-[0_0_60px_#35271935] ${!event ? "flex min-h-dvh flex-col" : ""}`}>
       <a href="#main" className="bg-surface absolute -top-25 left-4 z-30 px-5 py-3">
         Skip to content
       </a>

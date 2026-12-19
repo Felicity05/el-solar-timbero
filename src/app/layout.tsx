@@ -62,15 +62,17 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
 
   title: {
-    default: "El Solar Timbero | Cuban Music, Dance & Community",
+    default: "El Solar Timbero | Cuban Music, Dance & Community | Weekly Socials on Monday @ Guantanamera NYC",
     template: "%s | El Solar Timbero",
   },
 
-  description: "El Solar Timbero brings Cuban music, dance, and community together in New York City. Discover upcoming events featuring timba, son, rumba, and lo mejor de la música cubana.",
+  description:
+    "El Solar Timbero brings Cuban music, dance, and community together in New York City. We host weekly dance socials every Monday @ Guantanamera NYC. " +
+    "Discover upcoming events featuring timba, son, rumba, reparto, y lo mejor de la música cubana!",
 
   openGraph: {
     title: "El Solar Timbero",
-    description: "Cuban music, dance, and community in New York City. Timba, son, rumba, and lo mejor de la música cubana.",
+    description: "Cuban music, dance, and community in New York City. Timba, son, rumba, y lo mejor de la música cubana. " + "Hosting weekly dance socials every Monday @ Guantanamera NYC",
     type: "website",
     locale: "en_US",
     siteName: "El Solar Timbero",
@@ -79,7 +81,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "El Solar Timbero",
-    description: "Cuban music, dance, and community in New York City.",
+    description: "Cuban music, dance, and community in New York City. Hosting dance socials every Monday @ Guantanamera NYC.",
   },
 };
 
