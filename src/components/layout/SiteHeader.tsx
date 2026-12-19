@@ -15,7 +15,7 @@ export default function SiteHeader({ ticketed = false, showEventCta = false }: {
     <header className="mobile:min-h-22.75 mobile:py-3.5 mobile:pr-2 mobile:pl-29 mobile:gap-1 relative z-3 flex min-h-29.5 items-center justify-between gap-7 py-3 pr-13 pl-58 min-[641px]:max-[768px]:gap-2 min-[641px]:max-[768px]:pr-2 min-[641px]:max-[768px]:pl-49 min-[768px]:max-[1001px]:pr-7.5 min-[768px]:max-[1001px]:pl-53.5">
       {/* A full navigation also resets the in-page result. */}
       <ElSolarLogoLink />
-      <p className="font-heading text-navy mobile:text-[16px] narrow:text-[14px] text-[26px] leading-[1.05] uppercase" lang="es">
+      <p className="font-heading text-navy mobile:text-[16px] narrow:text-[14px] text-[26px] leading-[1.05] uppercase min-[641px]:max-[680px]:text-[21px]" lang="es">
         <span className="text-primary mobile:mt-1.25 mobile:mr-2 mobile:text-[16px] tablet:text-[20px] float-left mt-1.5 mr-3.5 text-[30px]" aria-hidden="true">
           ★
         </span>{" "}
