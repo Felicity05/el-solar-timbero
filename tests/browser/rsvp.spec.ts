@@ -18,7 +18,8 @@ async function expectCenteredEventClosed(page: Page) {
       mainCenterY: main.y + main.height / 2,
       messageCenterX: message.x + message.width / 2,
       messageCenterY: message.y + message.height / 2,
-      footerBottom: footer.bottom,
+      footerBottom: footer.bottom + window.scrollY,
+      pageHeight: document.documentElement.scrollHeight,
       viewportHeight: window.innerHeight,
       viewportWidth: window.innerWidth,
       pageWidth: document.documentElement.scrollWidth,
@@ -26,7 +27,9 @@ async function expectCenteredEventClosed(page: Page) {
   });
   expect(Math.abs(layout.messageCenterX - layout.mainCenterX)).toBeLessThan(1);
   expect(Math.abs(layout.messageCenterY - layout.mainCenterY)).toBeLessThan(1);
-  expect(Math.abs(layout.footerBottom - layout.viewportHeight)).toBeLessThan(1);
+  // A stacked mobile footer can extend beyond the first screen.
+  expect(Math.abs(layout.footerBottom - layout.pageHeight)).toBeLessThan(1);
+  if (layout.viewportWidth > 640) expect(layout.pageHeight).toBe(layout.viewportHeight);
   expect(layout.pageWidth).toBeLessThanOrEqual(layout.viewportWidth);
 }
 test.beforeEach(async ({ request }) => {

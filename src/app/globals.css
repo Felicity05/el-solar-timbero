@@ -5,6 +5,7 @@
   --color-surface: #fff5df;
   --color-primary: #962719;
   --color-primary-hover: #782219;
+  --color-dark-primary: #790503;
   --color-navy: #0c303b;
   --color-paper: #f3e3bd;
   --color-foreground: #24211d;
@@ -13,10 +14,18 @@
   --color-border-subtle: #d4be98;
   --color-accent-gold: #b88636;
   --color-accent-sand: #e4cda6;
+  --color-light-gold: #f8d085;
+  --color-gold: #ab8946;
+  --color-light-paper: #fce3a6;
+  --color-dark-gold: #ac8a43;
 }
 
 @theme inline {
   --font-sans: var(--font-source-sans), Arial, sans-serif;
+  --font-body: var(--font-barlow-semi-condensed), Arial, sans-serif;
+  --font-serif: var(--font-orelega-one), Georgia, serif;
+  --font-cursive: var(--font-fineday), cursive;
+  --font-display: var(--font-me-ly), Georgia, serif;
   --font-heading: var(--font-barlow-condensed), "Arial Narrow", sans-serif;
   --font-birthstone: var(--font-birthstone), cursive;
 }

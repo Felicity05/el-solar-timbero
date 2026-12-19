@@ -1,6 +1,7 @@
-import Image from "next/image";
-import Link from "next/link";
 import { RSVP_OPEN } from "@/lib/rsvp/rsvp-config";
+import { buttonStyle } from "@/components/shared/button-styles";
+import { ElSolarLogoLink } from "@/components/shared/ElSolarLogoLink";
+import { GuantanameraLogoLink } from "@/components/shared/GuantanameraLogoLink";
 
 export default function SiteHeader({ ticketed = false, showEventCta = false }: { ticketed?: boolean; showEventCta?: boolean }) {
   let cta = "Tonight’s event";
@@ -8,35 +9,26 @@ export default function SiteHeader({ ticketed = false, showEventCta = false }: {
     cta = "RSVP";
   }
   if (ticketed) {
-    cta = "Get Ticket";
+    cta = "Get Tickets!";
   }
   return (
-    <header className="tablet:pr-7.5 tablet:pl-53.5 mobile:min-h-22.75 mobile:py-3.5 mobile:pr-3 mobile:pl-32.5 mobile:gap-2 relative z-3 flex min-h-29.5 items-center justify-between gap-7 py-5 pr-14.5 pl-63">
-      {/* A full navigation also resets the in-page RSVP result. */}
-      <Link href="/" aria-label="El Solar Timbero home" className="tablet:left-6.25 tablet:w-40 mobile:top-1.75 mobile:left-4.75 mobile:w-26.5 absolute top-2.25 left-11.25 z-3 w-44 -rotate-5">
-        <Image
-          className="h-auto w-full"
-          src="/artwork/el-solar-logo-transparent.png"
-          alt="El Solar Timbero — música, baile, comunidad"
-          width={180}
-          height={180}
-          sizes="(max-width: 640px) 106px, 176px"
-          priority
-        />
-      </Link>
-      <p className="font-heading text-navy mobile:text-[16px] narrow:text-[14px] text-[26px] leading-[1.05] uppercase" lang="es">
-        <span className="text-primary mobile:mt-1.25 mobile:mr-2 mobile:text-[21px] float-left mt-1.5 mr-3.5 text-[30px]" aria-hidden="true">
+    <header className="mobile:min-h-22.75 mobile:py-3.5 mobile:pr-2 mobile:pl-29 mobile:gap-1 relative z-3 flex min-h-29.5 items-center justify-between gap-7 py-3 pr-13 pl-58 min-[641px]:max-[768px]:gap-2 min-[641px]:max-[768px]:pr-2 min-[641px]:max-[768px]:pl-49 min-[768px]:max-[1001px]:pr-7.5 min-[768px]:max-[1001px]:pl-53.5">
+      {/* A full navigation also resets the in-page result. */}
+      <ElSolarLogoLink />
+      <p className="font-heading text-navy mobile:text-[16px] narrow:text-[14px] text-[26px] leading-[1.05] uppercase min-[641px]:max-[680px]:text-[21px]" lang="es">
+        <span className="text-primary mobile:mt-1.25 mobile:mr-2 mobile:text-[16px] tablet:text-[20px] float-left mt-1.5 mr-3.5 text-[30px]" aria-hidden="true">
           ★
         </span>{" "}
         Más que un placer,
         <br />
         un solar.
       </p>
-      <div className="mobile:gap-2 flex shrink-0 items-center gap-4">
+      <div className="mobile:gap-1 flex shrink-0 items-center gap-4 min-[641px]:max-[768px]:gap-2">
+        <GuantanameraLogoLink styling={"filter-[brightness(0.34)_sepia(1)_saturate(26.36)_hue-rotate(-21.15deg)_brightness(0.44)_contrast(1.26)]"} />
         {showEventCta && (
           <a
             href={ticketed ? "#ticket-purchase" : "#rsvp-title"}
-            className={`print-brush font-heading text-surface mobile:hidden inline-flex min-h-11 items-center px-7 py-2 text-[23px] uppercase hover:[--print-color:var(--color-primary-hover)] ${ticketed ? "[[data-payment-page]:has(#result-title)_&]:hidden" : ""}`}
+            className={`print-brush font-heading text-surface mobile:hidden inline-flex min-h-11 items-center px-7 py-2 text-[23px] uppercase hover:[--print-color:var(--color-primary-hover)] min-[641px]:max-[768px]:px-3 min-[641px]:max-[768px]:text-[19px] ${ticketed ? "[[data-payment-page]:has(#result-title)_&]:hidden" : ""}`}
           >
             {cta}
           </a>
