@@ -116,7 +116,7 @@ src/
 
 - [x] Capture [baseline screenshots and test results](../refrence/v1/README.md) for open RSVP, ticketed, closed, confirmation and card-only views.
 - [x] Extract `SiteLayout` and use it on the homepage and full ticket page. Preserve skip navigation, form IDs, result visibility and empty-state centering.
-- [ ] Extract `EventExperience` and a pure event-state resolver. Preserve the distinction between a missing selection, an unknown slug, an empty event list and a database error.
+- [x] Extract `EventExperience` and a pure event-state resolver. Preserve the distinction between a missing selection, an unknown slug, an empty event list and a database error.
 - [ ] Preserve the existing priority when sold-out and closed flags overlap. Retain the event slug as the registration key so state resets between events.
 - [ ] Verify which header actions have a valid target. Address any behavior changes separately from the wrapper extraction.
 - [ ] Review button sizing and introduce shared formatting helpers before wiring up the new hero.

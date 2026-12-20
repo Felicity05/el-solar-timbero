@@ -1,17 +1,8 @@
-import { ticketReturnUrl } from "@/lib/tickets/config";
-import TicketResult from "@/components/tickets/TicketResult";
-import { initializeTicket, checkTicketSales, cancelTicketCheckout } from "./ticket-actions";
-import TicketPurchaseForm from "@/components/tickets/TicketPurchaseForm";
-import TicketCta from "@/components/tickets/TicketCta";
-import BrandPanel from "@/components/event/BrandPanel";
-import EventHero from "@/components/event/EventHero";
 import SiteLayout from "@/components/layout/SiteLayout";
-import RsvpExperience from "@/components/rsvp/RsvpExperience";
-import RsvpResult from "@/components/rsvp/RsvpResult";
-import { getAvailableRsvpEvents, type RsvpEvent } from "@/lib/rsvp/rsvp-event";
-import { submitRsvp } from "./actions";
+import { getAvailableRsvpEvents } from "@/lib/rsvp/rsvp-event";
 import { diagnosticReference, reportRsvpFailure, RsvpDiagnosticError } from "@/lib/rsvp/rsvp-diagnostics";
-import EventClosed from "@/components/rsvp/EventClosed";
+import EventExperience from "@/components/event/EventExperience";
+import { getEventState } from "@/lib/events/get-event-state";
 
 export const dynamic = "force-dynamic";
 
@@ -37,54 +28,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
       </main>
     );
   }
-  let event: RsvpEvent | undefined;
-  if (requested === undefined) {
-    event = events[0];
-  } else if (typeof requested === "string") {
-    event = events.find((item) => item.slug === requested);
-  }
 
-  let content = <EventClosed selectedEventUnavailable={requested !== undefined} />;
-  if (event?.admission_mode === "ticketed" && event.sold_out && !event.sales_closed) {
-    content = <TicketResult kind="sold_out" event={event} />;
-  } else if (event?.admission_mode === "ticketed" && event.sales_not_started) {
-    content = <TicketResult kind="not_started" event={event} />;
-  } else if (event?.admission_mode === "ticketed" && event.sales_closed) {
-    content = <TicketResult kind="closed" event={event} />;
-  } else if (event?.open && event.admission_mode === "ticketed") {
-    content = (
-      <TicketPurchaseForm
-        key={event.slug}
-        slug={event.slug}
-        event={event}
-        initializeAction={initializeTicket.bind(null, event.slug)}
-        cancelAction={cancelTicketCheckout.bind(null, event.slug)}
-        checkSalesAction={checkTicketSales.bind(null, event.slug)}
-        priceCents={event.price_cents!}
-        currency={event.currency!}
-        ticketType={event.ticket_type_name!}
-        returnUrl={ticketReturnUrl()}
-        hero={<EventHero event={event} cta={<TicketCta />} />}
-        aside={<BrandPanel />}
-      />
-    );
-  } else if (event?.open) {
-    content = (
-      <RsvpExperience
-        key={event.slug}
-        submitAction={submitRsvp.bind(null, event.slug)}
-        disclaimerVersion={event.disclaimer_version}
-        hero={<EventHero event={event} />}
-        aside={<BrandPanel />}
-        success={<RsvpResult kind="success" event={event} />}
-        duplicate={<RsvpResult kind="duplicate" event={event} />}
-      />
-    );
-  }
-
+  const state = getEventState(events, requested);
   return (
-    <SiteLayout page="home" ticketed={event?.admission_mode === "ticketed"} centerContent={!event}>
-      {content}
+    <SiteLayout page="home" ticketed={state.event?.admission_mode === "ticketed"} centerContent={!state.event}>
+      <EventExperience state={state} />
     </SiteLayout>
   );
 }
