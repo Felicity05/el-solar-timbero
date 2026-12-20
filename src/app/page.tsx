@@ -5,8 +5,7 @@ import TicketPurchaseForm from "@/components/tickets/TicketPurchaseForm";
 import TicketCta from "@/components/tickets/TicketCta";
 import BrandPanel from "@/components/event/BrandPanel";
 import EventHero from "@/components/event/EventHero";
-import SiteFooter from "@/components/layout/SiteFooter";
-import SiteHeader from "@/components/layout/SiteHeader";
+import SiteLayout from "@/components/layout/SiteLayout";
 import RsvpExperience from "@/components/rsvp/RsvpExperience";
 import RsvpResult from "@/components/rsvp/RsvpResult";
 import { getAvailableRsvpEvents, type RsvpEvent } from "@/lib/rsvp/rsvp-event";
@@ -84,15 +83,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
   }
 
   return (
-    <div data-payment-page className={`paper-surface mx-auto w-full overflow-clip shadow-[0_0_60px_#35271935] ${!event ? "flex min-h-dvh flex-col" : ""}`}>
-      <a href="#main" className="bg-surface absolute -top-25 left-4 z-30 px-5 py-3">
-        Skip to content
-      </a>
-      <SiteHeader showEventCta ticketed={event?.admission_mode === "ticketed"} />
-      <main id="main" className={!event ? "flex flex-1 items-center justify-center" : undefined}>
-        {content}
-      </main>
-      <SiteFooter />
-    </div>
+    <SiteLayout page="home" ticketed={event?.admission_mode === "ticketed"} centerContent={!event}>
+      {content}
+    </SiteLayout>
   );
 }

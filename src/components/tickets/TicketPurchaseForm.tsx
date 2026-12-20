@@ -374,7 +374,7 @@ export default function TicketPurchaseForm({ slug, event, priceCents, currency, 
             </div>
           )}
 
-          {session?.status === "ready" && session.reservationExpiresAt && <ReservationCountdown expiresAt={session.reservationExpiresAt} active={!locked && !expired} onExpired={expire} />}
+          {session?.status === "ready" && session.reservationExpiresAt && <ReservationCountdown expiresAt={session.reservationExpiresAt} active={!locked && !expired} onExpiredAction={expire} />}
           {session?.status === "ready" && !expired && stripePromise && (
             <Elements key={session.clientSecret} stripe={stripePromise} options={{ clientSecret: session.clientSecret, appearance }}>
               <TicketPayment

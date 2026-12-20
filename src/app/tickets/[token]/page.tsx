@@ -1,12 +1,12 @@
 import { notFound } from "next/navigation";
 import TicketResult from "@/components/tickets/TicketResult";
-import SiteHeader from "@/components/layout/SiteHeader";
-import SiteFooter from "@/components/layout/SiteFooter";
+import SiteLayout from "@/components/layout/SiteLayout";
 import { readTicket, ticketFailure } from "@/lib/tickets/server";
 import TicketCard from "@/components/tickets/TicketCard";
+import { type Metadata } from "next";
 
 export const dynamic = "force-dynamic";
-export const metadata = {
+export const metadata: Metadata = {
   title: "Your ticket — El Solar Timbero",
   description: "Your individual El Solar Timbero admission ticket.",
   robots: { index: false, follow: false },
@@ -43,12 +43,8 @@ export default async function TicketPage({ params, searchParams }: { params: Pro
   }
 
   return (
-    <div className="paper-surface mx-auto w-full overflow-clip shadow-[0_0_60px_#35271935]">
-      <SiteHeader />
-      <main>
-        <TicketResult kind={duplicate ? "duplicate" : "success"} ticket={ticket} />
-      </main>
-      <SiteFooter />
-    </div>
+    <SiteLayout page="ticket">
+      <TicketResult kind={duplicate ? "duplicate" : "success"} ticket={ticket} />
+    </SiteLayout>
   );
 }

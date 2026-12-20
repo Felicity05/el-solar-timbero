@@ -19,11 +19,15 @@ for (const mode of ["rsvp", "ticketed"] as const) {
     const footer = page.getByRole("contentinfo");
     const home = (region: Locator) => region.getByRole("link", { name: "El Solar Timbero home" });
     const partner = (region: Locator) => region.getByRole("link", { name: "Guantanamera Cuban Bar & Restaurant" });
-    const social = (region: Locator) => region.getByRole("link", { name: /Follow .* on Instagram/i });
+    const footerInstagram = footer.locator('a[href="https://www.instagram.com/el_solar_timbero/"]');
+    await expect(page.getByRole("main")).toHaveAttribute("id", "main");
+    await expect(page.getByRole("link", { name: "Skip to content" })).toHaveAttribute("href", "#main");
+    await expect(header.locator('a[href*="instagram.com"]')).toHaveCount(0);
+    await expect(footerInstagram).toHaveText("");
+    await expect(footerInstagram.locator("svg")).toBeVisible();
     for (const region of [header, footer]) {
       await expect(home(region)).toHaveAttribute("href", "/");
       await expect(partner(region)).toHaveAttribute("href", "https://guantanamerany.com/");
-      await expect(social(region)).toHaveAttribute("href", "https://www.instagram.com/el_solar_timbero/");
       await expect(home(region).getByRole("img")).toHaveCSS("filter", /drop-shadow/);
     }
     await expect(footer.getByText("¡Más que un placer, un solar!", { exact: true })).toBeVisible();
@@ -41,20 +45,20 @@ for (const mode of ["rsvp", "ticketed"] as const) {
             await Promise.all(images.map((image) => (image as HTMLImageElement).decode()));
           });
         }
-        const elements = [home(header), header.getByText(/Más que un placer,/), partner(header), social(header)];
+        const elements = [home(header), header.getByText(/Más que un placer,/), partner(header)];
         if (mobile) await expect(cta).toBeHidden();
         else elements.push(cta);
         const boxes = await Promise.all(elements.map(bounds));
         for (const [i, a] of boxes.entries()) {
           expect(a.x).toBeGreaterThanOrEqual(0);
-          expect.soft(a.right, `Header ${["logo", "tagline", "sponsor", "Instagram", "event link"][i]} exceeds ${width}px`).toBeLessThanOrEqual(width);
+          expect.soft(a.right, `Header ${["logo", "tagline", "sponsor", "event link"][i]} exceeds ${width}px`).toBeLessThanOrEqual(width);
           for (const b of boxes.slice(i + 1)) {
             const overlaps = Math.min(a.right, b.right) - Math.max(a.x, b.x) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.y, b.y) > 1;
             expect.soft(overlaps, `Header elements ${i} and ${boxes.indexOf(b)} overlap at ${width}px`).toBe(false);
           }
         }
         const left = await bounds(home(footer));
-        const center = await bounds(social(footer));
+        const center = await bounds(footerInstagram);
         const right = await bounds(partner(footer));
         expect(center.right).toBeLessThanOrEqual(right.x);
         expect(Math.max(center.y, right.y)).toBeLessThan(Math.min(center.bottom, right.bottom));
@@ -71,7 +75,10 @@ for (const mode of ["rsvp", "ticketed"] as const) {
           expect(left.right).toBeLessThan(center.x);
           expect(Math.max(left.y, center.y, right.y)).toBeLessThan(Math.min(left.bottom, center.bottom, right.bottom));
           if (width > 1600) {
-            expect(left.x).toBeLessThan(width * 0.05);
+            // V2 centers the logo and description together inside the left column.
+            const branding = await bounds(home(footer).locator(".."));
+            expect(branding.x).toBeLessThan(width * 0.05);
+            expect(branding.right).toBeLessThan(center.x);
             expect(right.right).toBeGreaterThan(width * 0.89);
           }
         }

@@ -114,6 +114,10 @@ test("ticket CTA stays on page; styled $10 form initializes once and embeds Paym
   await captureState(page, info, "ticket-ready-overlay");
   releaseNavigation();
   await expect(page.getByRole("heading", { name: "You're in!", exact: true })).toBeVisible();
+  await expect(page.getByRole("banner")).toHaveCount(1);
+  await expect(page.getByRole("contentinfo")).toHaveCount(1);
+  await expect(page.getByRole("main")).toHaveAttribute("id", "main");
+  await expect(page.getByRole("link", { name: "Skip to content" })).toHaveAttribute("href", "#main");
   await expect(page.locator('a[href="#ticket-purchase"]')).toBeHidden();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(page.getByText(/^EST-[A-F0-9]{12}$/)).toBeVisible();
@@ -134,6 +138,9 @@ test("ticket CTA stays on page; styled $10 form initializes once and embeds Paym
   await ticketLink.click();
   await expect(page.getByRole("img", { name: "Ticket QR code", exact: true })).toHaveCount(1);
   await expect(page.getByText("Present this QR code at the door.")).toBeVisible();
+  await expect(page.getByRole("banner")).toHaveCount(0);
+  await expect(page.getByRole("contentinfo")).toHaveCount(0);
+  await expect(page.getByRole("main")).toHaveCount(1);
   await expect(page.locator(".event-date")).toHaveCount(1);
   await captureState(page, info, "ticket-individual-page");
   await page.goto("/?event=browser-ticket-event");
