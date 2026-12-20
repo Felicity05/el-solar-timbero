@@ -3,7 +3,7 @@ import Image from "next/image";
 
 export const GuantanameraLogoLink = ({ styling, footer = false }: { styling?: string; footer?: boolean }) => {
   return (
-    <div className={footer ? "flex items-start pt-2.5" : "flex items-start"}>
+    <div className={footer ? "flex items-start pt-2 pb-1" : "flex items-start"}>
       <p
         className={
           footer
