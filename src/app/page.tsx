@@ -31,7 +31,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
 
   const state = getEventState(events, requested);
   return (
-    <SiteLayout page="home" ticketed={state.event?.admission_mode === "ticketed"} centerContent={!state.event}>
+    <SiteLayout page="home" eventAction={state.kind === "ticketed" || state.kind === "rsvp" ? state.kind : undefined} centerContent={!state.event}>
       <EventExperience state={state} />
     </SiteLayout>
   );

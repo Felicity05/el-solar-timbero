@@ -4,11 +4,12 @@ import { captureState } from "./screenshots";
 
 // Deliberate browser-side Stripe.js test double. It never simulates a real card
 // payment. Real SDK/server/webhook/DB behavior is covered separately.
-const mockStripeJs = `window.Stripe=function(){return {
- _registerWrapper(){},registerAppInfo(){},createToken(){},createPaymentMethod(){},confirmCardPayment(){},
- elements(){return {create(type,options){window.__paymentOptions=options;const listeners={};let frame;return {
-   on(event,cb){listeners[event]=cb;},off(){},update(){},destroy(){frame?.remove();},
-   mount(node){frame=document.createElement('iframe');frame.title='Stripe payment fields (test double)';frame.srcdoc='<p>Secure payment fields — test double</p>';node.appendChild(frame);setTimeout(()=>listeners.ready?.(),50);}
+const mockStripeJs = `window.Stripe=function() { 
+  return {
+   _registerWrapper(){},registerAppInfo(){},createToken(){},createPaymentMethod(){},confirmCardPayment(){},
+   elements(){return {create(type,options){window.__paymentOptions=options;const listeners={};let frame;return {
+     on(event,cb){listeners[event]=cb;},off(){},update(){},destroy(){frame?.remove();},
+     mount(node){frame=document.createElement('iframe');frame.title='Stripe payment fields (test double)';frame.srcdoc='<p>Secure payment fields — test double</p>';node.appendChild(frame);setTimeout(()=>listeners.ready?.(),50);}
  };},update(){},submit:async()=>({})};},
  confirmPayment:async()=>{window.__confirmCalls=(window.__confirmCalls||0)+1;if(window.__holdPayment)await new Promise(resolve=>window.__finishPayment=resolve);return window.__decline?{error:{message:'Your card was declined.'}}:{paymentIntent:{status:'succeeded'}};}
 };};`;
@@ -104,10 +105,12 @@ test("ticket CTA stays on page; styled $10 form initializes once and embeds Paym
     });
     expect(response.status()).toBe(200);
   }
-  await expect.poll(async () => {
-    const emailState = await (await request.get("http://127.0.0.1:54329/ticket-state")).json();
-    return emailState.orders[0]?.email_sent;
-  }).toBe(true);
+  await expect
+    .poll(async () => {
+      const emailState = await (await request.get("http://127.0.0.1:54329/ticket-state")).json();
+      return emailState.orders[0]?.email_sent;
+    })
+    .toBe(true);
   const emailState = await (await request.get("http://127.0.0.1:54329/ticket-state")).json();
   expect(emailState.orders[0].email_claim_count).toBe(1);
   await expect(page.locator('[aria-current="step"]')).toContainText("Ticket ready");
@@ -267,6 +270,7 @@ test("sales closed discovery and a direct initialization both reject sales witho
   const state = await (await request.get("http://127.0.0.1:54329/ticket-state")).json();
   expect(state.orders).toHaveLength(0);
   expect(state.intents).toHaveLength(0);
+  await expect(page.locator('header a[href^="#"]')).toHaveCount(0);
   await captureState(page, info, "ticket-sales-closed");
 });
 
@@ -370,10 +374,19 @@ for (const url of ["/", "/?event=cuban-night-social-2026-11-09"]) {
   });
 }
 
+test("a future sale has no header action until the purchase form opens", async ({ page, request }) => {
+  await request.post("http://127.0.0.1:54329/fixture", { data: { salesNotStarted: true } });
+  await page.goto("/?event=browser-ticket-event");
+  await expect(page.getByText("This event is published. Tickets are not on sale yet.")).toBeVisible();
+  await expect(page.locator('header a[href^="#"]')).toHaveCount(0);
+  await expect(page.locator("#ticket-purchase")).toHaveCount(0);
+});
+
 test("sold out event stays visible with no purchase form or promise of door admission", async ({ page, request }) => {
   await request.post("http://127.0.0.1:54329/ticket-mode");
   await request.post("http://127.0.0.1:54329/fixture", { data: { soldOut: true } });
   await page.goto("/?event=browser-ticket-event");
+  await expect(page.locator('header a[href^="#"]')).toHaveCount(0);
   await expect(page.getByRole("heading", { name: /Tickets are sold out/i })).toBeVisible();
   await expect(page.getByLabel("Name", { exact: true })).toHaveCount(0);
   await expect(page.getByText("You can still come and pay at the door!", { exact: true })).toHaveCount(0);

@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { getEventState } from "../src/lib/events/get-event-state";
-import type { RsvpEvent } from "../src/lib/rsvp/rsvp-event";
+import { getEventState } from "@/lib/events/get-event-state";
+import type { RsvpEvent } from "@/lib/rsvp/rsvp-event";
 
 const first: RsvpEvent = {
   slug: "first",
@@ -37,4 +38,15 @@ test("ticket sales states take precedence over showing the purchase form", () =>
   assert.equal(getEventState([{ ...second, sold_out: true }]).kind, "sold_out");
   assert.equal(getEventState([{ ...second, sales_not_started: true }]).kind, "not_started");
   assert.equal(getEventState([{ ...second, sales_closed: true }]).kind, "closed");
+});
+
+test("closed sales take priority over sold out for the selected ticketed event", () => {
+  const closed = { ...second, open: false, sold_out: true, sales_closed: true };
+  assert.deepEqual(getEventState([first, closed], closed.slug), { kind: "closed", event: closed });
+});
+
+test("both registration forms use the event slug as their React key", () => {
+  const source = readFileSync(new URL("../src/components/event/EventExperience.tsx", import.meta.url), "utf8");
+  assert.match(source, /<TicketPurchaseForm\b[^>]*\bkey=\{event\.slug}/);
+  assert.match(source, /<RsvpExperience\b[^>]*\bkey=\{event\.slug}/);
 });

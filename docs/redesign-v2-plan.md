@@ -117,9 +117,11 @@ src/
 - [x] Capture [baseline screenshots and test results](../refrence/v1/README.md) for open RSVP, ticketed, closed, confirmation and card-only views.
 - [x] Extract `SiteLayout` and use it on the homepage and full ticket page. Preserve skip navigation, form IDs, result visibility and empty-state centering.
 - [x] Extract `EventExperience` and a pure event-state resolver. Preserve the distinction between a missing selection, an unknown slug, an empty event list and a database error.
-- [ ] Preserve the existing priority when sold-out and closed flags overlap. Retain the event slug as the registration key so state resets between events.
-- [ ] Verify which header actions have a valid target. Address any behavior changes separately from the wrapper extraction.
-- [ ] Review button sizing and introduce shared formatting helpers before wiring up the new hero.
+- [x] Preserve the existing priority when sold-out and closed flags overlap. Retain the event slug as the registration key so state resets between events.
+- [x] Verify which header actions have a valid target. Address any behavior changes separately from the wrapper extraction.
+- [x] Review button sizing and introduce shared formatting helpers before wiring up the new hero.
+
+The homepage only offers a header action for an open form. RSVP confirmations and duplicates hide the action when the form disappears. For the new hero, use `outlinedButtonStyle` with its own sizing and the [event formatting helpers](../src/lib/events/format-event.ts) for dates, time ranges and prices.
 
 **Exit check** — One header and footer per full public page, none on standalone tickets, and unchanged route URLs. Existing event selection and confirmation tests pass.
 

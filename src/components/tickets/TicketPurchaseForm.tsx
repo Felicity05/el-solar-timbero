@@ -4,6 +4,7 @@ import { Elements } from "@stripe/react-stripe-js";
 import { type Appearance, loadStripe } from "@stripe/stripe-js";
 import { validateTicketAttendee, ticketGiftCardDisclaimer, ticketGiftCardNote } from "@/lib/tickets/promotion";
 import { referralSources } from "@/lib/rsvp/rsvp";
+import { formatEventPrice } from "@/lib/events/format-event";
 import type { RsvpEvent } from "@/lib/rsvp/rsvp-event";
 import type { TicketSession } from "@/lib/tickets/types";
 import { controlClassName, labelClassName } from "../shared/form-styles";
@@ -328,14 +329,7 @@ export default function TicketPurchaseForm({ slug, event, priceCents, currency, 
 
           <div className="border-border font-heading text-navy my-6 border-y py-5 text-center">
             <p className="text-2xl uppercase">{ticketType}</p>
-            <p className="text-4xl">
-              {new Intl.NumberFormat("en-US", {
-                style: "currency",
-                currency,
-                maximumFractionDigits: 2,
-                minimumFractionDigits: 0,
-              }).format(amount / 100)}
-            </p>
+            <p className="text-4xl">{formatEventPrice(amount, currency)}</p>
           </div>
 
           {!stripePromise && <p role="alert">Ticket payments are temporarily unavailable. Please try again later.</p>}

@@ -64,11 +64,13 @@ test("selected event stays attached to its form and duplicate UI", async ({ page
   await expect(page.getByText("Your RSVP has been confirmed.")).toBeVisible();
   await expect(page.getByRole("heading", { name: "LOCAL ONLY — Later Event", exact: true })).toBeVisible();
   await expect(page.locator(".event-date time")).toHaveAttribute("datetime", "2027-01-04");
+  await expect(page.locator('header a[href="#rsvp-title"]')).toBeHidden();
   await captureState(page, info, "rsvp-success");
   await page.goto("/?event=browser-later-event");
   await fillRsvp(page, "different@example.com");
   await page.getByRole("button", { name: "RSVP", exact: true }).click();
   await expect(page.getByText("Looks like this phone number has already RSVP’d for this event.")).toBeVisible();
+  await expect(page.locator('header a[href="#rsvp-title"]')).toBeHidden();
   await captureState(page, info, "rsvp-already-registered");
 });
 
@@ -76,6 +78,7 @@ test("unavailable selected event never silently switches to another event", asyn
   await page.goto("/?event=missing-event");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("This event is no longer available");
   await captureState(page, info, "rsvp-event-unavailable");
+  await expect(page.locator('header a[href^="#"]')).toHaveCount(0);
   await expectCenteredEventClosed(page);
   await expect(page.getByRole("link", { name: "View available events" })).toHaveAttribute("href", "/");
   await expect(page.locator("form")).toHaveCount(0);
@@ -86,6 +89,7 @@ test("no eligible events shows an accurate empty state", async ({ page, request 
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("No events are currently open.");
   await captureState(page, info, "event-closed");
+  await expect(page.locator('header a[href^="#"]')).toHaveCount(0);
   await expectCenteredEventClosed(page);
   await expect(page.getByRole("link", { name: "View available events" })).toHaveCount(0);
   await expect(page.locator("form")).toHaveCount(0);
