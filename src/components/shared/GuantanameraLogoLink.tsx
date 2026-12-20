@@ -3,12 +3,12 @@ import Image from "next/image";
 
 export const GuantanameraLogoLink = ({ styling, footer = false }: { styling?: string; footer?: boolean }) => {
   return (
-    <div className={footer ? "tablet:mt-5 tablet:pb-0 flex items-start pb-2" : "narrow:flex-col flex items-center"}>
+    <div className={footer ? "flex items-start pt-2.5" : "flex items-start"}>
       <p
         className={
           footer
-            ? "mobile:text-sm z-1 mr-[-0.5em] pt-[0.5em] text-[clamp(12px,1.75vw,28px)] leading-none font-semibold uppercase"
-            : "narrow:text-[12px] text-navy font-body mobile:text-[15px] mr-2 leading-tight font-bold uppercase"
+            ? "mobile:text-[12px] z-1 mr-[-0.5em] pt-[0.5em] text-[clamp(12px,1.75vw,28px)] leading-none font-semibold uppercase"
+            : "narrow:text-[10px] text-navy font-body mobile:text-[12px] mt-1 mr-[-0.9em] leading-none font-bold uppercase"
         }
       >
         Venue & <br /> Sponsor{" "}
