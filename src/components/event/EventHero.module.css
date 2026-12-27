@@ -15,15 +15,25 @@
   isolation: isolate;
 }
 
+.scene::before,
 .scene::after {
   content: "";
   position: absolute;
-  inset: 0;
+  top: -6vw;
+  width: 32vw;
+  aspect-ratio: 2001 / 786;
   z-index: 1;
   pointer-events: none;
-  background:
-    url("/artwork/timbero/palms-clean.png") -5vw -6vw / 32vw auto no-repeat,
-    url("/artwork/timbero/palms-clean.png") right -5vw top -6vw / 32vw auto no-repeat;
+  background: url("/artwork/timbero/palms-clean.png") center / contain no-repeat;
+}
+
+.scene::before {
+  left: -5vw;
+}
+
+.scene::after {
+  right: -5vw;
+  transform: rotate(var(--right-palm-rotation, 0deg)) scaleX(-1);
 }
 
 .scene img {
@@ -108,8 +118,15 @@
   text-wrap: balance;
 }
 
+.poster {
+  --space-before-tagline: -1%;
+  --space-after-tagline: -2%;
+  --space-before-event-details: 0.5rem;
+  --space-before-cta: 1.5rem;
+}
+
 .tagline {
-  margin-top: -1%;
+  margin-top: var(--space-before-tagline);
   font-size: 5.75cqw;
   line-height: 1.2;
   text-shadow: 1px 1px var(--color-dark-primary);
@@ -118,16 +135,55 @@
 .divider {
   width: 94%;
   height: auto;
-  margin: -2.5% auto 0;
+  margin: var(--space-after-tagline) auto 0;
 }
 
-.divider + div {
-  margin-top: 10px;
+@media (max-width: 1000px) {
+  .scene::before {
+    left: -8vw;
+    top: -3vw;
+  }
+
+  .scene::after {
+    top: -4vw;
+  }
+
+  .flag {
+    top: 2vw;
+  }
+
+  .drummer {
+    left: 0.5%;
+    width: min(32vw, 65cqh);
+  }
+}
+
+@media (max-width: 640px) {
+  .scene::before {
+    --left-palm-rotation: 10deg;
+    top: -2vw;
+    left: -9vw;
+    transform: rotate(var(--left-palm-rotation));
+  }
+
+  .scene::after {
+    --right-palm-rotation: -18deg;
+    top: -2vw;
+    right: -8vw;
+  }
+
+  .poster {
+    --space-before-tagline: -0.5%;
+    --space-after-tagline: -0.5%;
+    --space-before-event-details: 0.3rem;
+    --space-before-cta: 1.5rem;
+  }
 }
 
 @media (max-width: 560px) {
   .hero {
-    --scene-height: 46vw;
+    padding-bottom: 2rem;
+    justify-items: center;
     min-height: 0;
   }
 
@@ -136,28 +192,43 @@
   }
 
   .scene {
-    height: var(--scene-height);
+    grid-area: 1 / 1;
+    position: relative;
+    align-self: stretch;
+    width: 100%;
     mask-image: linear-gradient(black 86%, transparent);
   }
 
   .flag {
-    width: 28%;
-    top: 1%;
+    width: 30%;
   }
 
   .drummer {
-    width: 24%;
+    width: 32%;
   }
 
   .dancer {
-    width: 28%;
+    width: 33%;
+  }
+
+  .content,
+  .poster {
+    display: contents;
   }
 
   .poster {
-    width: 64%;
-    min-height: var(--scene-height);
-    left: 46%;
-    transform: translateX(-46%);
+    --space-before-cta: 2.5rem;
+    --heading-bottom-padding: 1rem;
+  }
+
+  .posterHeading {
+    grid-area: 1 / 1;
+    position: relative;
+    width: 56%;
+    margin-right: 2%;
+    padding-bottom: var(--heading-bottom-padding);
+    container-type: inline-size;
+    text-align: center;
   }
 
   .presents {
@@ -168,16 +239,5 @@
     font-size: max(15px, 5.75cqw);
     text-wrap: balance;
     text-shadow: 0.5px 0.5px var(--color-dark-primary);
-  }
-
-  .content {
-    width: 100%;
-    margin: 0;
-    padding: 0 1rem 2rem;
-    text-align: center;
-  }
-
-  .divider + div {
-    margin-top: 2px;
   }
 }

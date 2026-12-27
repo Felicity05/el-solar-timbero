@@ -16,7 +16,7 @@ export default function EventResultCard({ name, event, fullDate = false, showAdm
       <p className="font-heading text-navy mobile:text-[16px] text-[20px] tracking-[.06em] uppercase" lang="es">
         Música <span className="text-primary">★</span> Baile <span className="text-primary">★</span> Comunidad
       </p>
-      <EventDetails event={event} variant="result" fullDate={fullDate} showAdmission={showAdmission} />
+      <EventDetails event={event} fullDate={fullDate} showAdmission={showAdmission} />
       {children}
     </div>
   );

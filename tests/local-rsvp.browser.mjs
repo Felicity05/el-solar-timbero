@@ -85,9 +85,10 @@ try {
     },
     body: "{}",
   }).then((response) => response.json());
-  const next = discovery.find((event) => event.admission_mode !== "ticketed" && event.open);
-  await page.getByRole("heading", { name: next.name, exact: true }).first().waitFor();
-  if (next.slug !== slug) await page.getByRole("link").filter({ hasText: "LOCAL DEV — Browser RSVP Test" }).click();
+  const [next] = discovery;
+  await page.getByRole("heading", { level: 1, name: next.name, exact: true }).waitFor();
+  assert.equal(await page.getByRole("navigation", { name: "Available events" }).count(), 0);
+  if (next.slug !== slug) await page.goto(`http://127.0.0.1:3117/?event=${slug}`);
   await page.getByRole("heading", { name: "LOCAL DEV — Browser RSVP Test", exact: true }).waitFor();
   console.log("PASS automatic next event and database-driven event selection (no configured slug)");
   assert.equal(await page.locator('[name="giftCardDisclaimerAccepted"]').count(), 0);

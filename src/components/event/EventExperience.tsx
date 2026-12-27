@@ -1,3 +1,4 @@
+import { formatEventPrice } from "@/lib/events/format-event";
 import { ticketReturnUrl } from "@/lib/tickets/config";
 import TicketResult from "@/components/tickets/TicketResult";
 import { initializeTicket, checkTicketSales, cancelTicketCheckout } from "@/app/ticket-actions";
@@ -34,7 +35,7 @@ export default function EventExperience({ state }: { state: EventState }) {
           currency={event.currency!}
           ticketType={event.ticket_type_name!}
           returnUrl={ticketReturnUrl()}
-          hero={<EventHero event={event} cta={<TicketCta />} />}
+          hero={<EventHero event={event} cta={<TicketCta price={formatEventPrice(event.price_cents!, event.currency!)} />} />}
           aside={<BrandPanel />}
         />
       );

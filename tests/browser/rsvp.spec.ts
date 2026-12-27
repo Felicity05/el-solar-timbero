@@ -45,8 +45,8 @@ test("automatically shows the next event without rendering the preserved upcomin
   await page.goto("/?event=browser-later-event");
   await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("LOCAL ONLY — Later Event");
   await expect(page.locator("time")).toHaveAttribute("datetime", "2027-01-04");
-  await expect(page.locator(".event-date")).toContainText("Monday, Jan 4");
-  await expect(page.locator(".event-date")).toContainText("8–11 PM");
+  await expect(page.locator(".event-date")).toContainText("Monday, January 4");
+  await expect(page.locator(".event-date")).toContainText("8PM – 11PM");
   await expect(page.locator(".event-location").last()).toContainText("Local Test Venue");
 });
 

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import Image from "next/image";
 import HeroTitle from "./HeroTitle";
-import EventDetails from "./EventDetails";
+import HeroEventDetails from "./HeroEventDetails";
 import type { RsvpEvent } from "@/lib/rsvp/rsvp-event";
 import styles from "./EventHero.module.css";
 
@@ -21,14 +21,16 @@ export default function EventHero({ event, cta }: { event: RsvpEvent; cta?: Reac
 
         <div className={styles.content}>
           <div className={styles.poster}>
-            <Image src="/artwork/timbero/el_solar_timbero_logo.png" alt="El Solar Timbero" width={1833} height={639} sizes="(max-width: 640px) 50vw, 380px" className={styles.logo} />
-            <p className={`${styles.presents} text-navy font-serif uppercase`}>Presents</p>
-            <HeroTitle name={event.name} />
-            <p className={`${styles.tagline} font-cursive text-navy`} lang="es">
-              Timba, Son y lo mejor de la música cubana
-            </p>
-            <Image src="/artwork/timbero/star_divider.png" alt="" width={1985} height={152} sizes="(max-width: 640px) 90vw, 720px" className={styles.divider} />
-            <EventDetails event={event} variant="hero" />
+            <div className={styles.posterHeading}>
+              <Image src="/artwork/timbero/el_solar_timbero_logo.png" alt="El Solar Timbero" width={1833} height={639} sizes="(max-width: 640px) 50vw, 380px" className={styles.logo} />
+              <p className={`${styles.presents} text-navy font-serif uppercase`}>Presents</p>
+              <HeroTitle name={event.name} />
+              <p className={`${styles.tagline} font-cursive text-navy`} lang="es">
+                Timba, Son y lo mejor de la música cubana
+              </p>
+              <Image src="/artwork/timbero/star_divider.png" alt="" width={1985} height={152} sizes="(max-width: 640px) 90vw, 720px" className={styles.divider} />
+              <HeroEventDetails event={event} />
+            </div>
             {cta}
           </div>
         </div>

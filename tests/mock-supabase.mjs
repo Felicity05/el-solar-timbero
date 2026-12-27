@@ -379,6 +379,7 @@ createServer(async (req, res) => {
           admission_mode: "ticketed",
           price_cents: 1000,
           currency: "usd",
+          ...fixture.posterDetails,
           ticket_type_name: "General Admission",
           disclaimer_version: fixture.ticketPromotion ? "2026-10-26-ticket-gift-card-v1" : null,
           open: !(fixture.salesClosed || fixture.ticketClosed || fixture.soldOut || fixture.salesNotStarted),

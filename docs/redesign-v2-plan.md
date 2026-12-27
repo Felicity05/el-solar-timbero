@@ -133,7 +133,7 @@ Suggested commit — `refactor: share public site layout and event presentation 
 
 - [x] Replace the old hero scene with the supplied paper, drummer, flag, dancer and Havana artwork. Layer the figures, flag, palms and Havana buildings independently over `paper-ultrawide.webp`.
 - [x] Center the wordmark, title, stars, dividers and script tagline. Keep decorative images out of the accessibility tree and leave the title readable when artwork crops.
-- [ ] Render real event dates, venue, address, time and price. Test an overnight event, midnight, fractional-dollar prices and different browser time zones.
+- [x] Render real event dates, venue, address, time and price. Test an overnight event, midnight, fractional-dollar prices and different browser time zones.
 - [ ] Apply shared action styles to the hero. Preserve scrolling and focus on the first usable field. Keep the CTA meaningful on mobile and when no tickets can be purchased.
 - [ ] Test short and long titles, phone layouts, tablet widths and ultrawide screens. Confirm that the approved header and footer are unchanged.
 

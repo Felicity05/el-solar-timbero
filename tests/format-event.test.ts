@@ -20,3 +20,9 @@ test("ticket prices retain cents and omit decimals for whole dollars", () => {
   assert.equal(formatEventPrice(1050, "usd"), "$10.50");
   assert.equal(formatEventPrice(1099, "usd"), "$10.99");
 });
+
+test("poster times distinguish midnight from noon and preserve overnight minutes", () => {
+  assert.equal(formatEventTimeRange("2027-01-05T01:00:00Z", "2027-01-05T05:00:00Z", "America/New_York", "poster"), "8PM – Midnight");
+  assert.equal(formatEventTimeRange("2027-01-05T04:30:00Z", "2027-01-05T06:15:00Z", "America/New_York", "poster"), "11:30PM – 1:15AM");
+  assert.equal(formatEventTimeRange("2027-01-05T17:00:00Z", "2027-01-05T20:00:00Z", "America/New_York", "poster"), "12PM – 3PM");
+});

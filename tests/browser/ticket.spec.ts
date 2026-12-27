@@ -23,8 +23,8 @@ test("ticket CTA stays on page; styled $10 form initializes once and embeds Paym
   const before = await (await request.get("http://127.0.0.1:54329/ticket-state")).json();
   expect(before.orders).toHaveLength(0);
   await captureState(page, info, "ticket-form");
-  await expect(page.getByRole("button", { name: "Get Ticket", exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Get Ticket", exact: true }).click();
+  await expect(page.getByRole("button", { name: /^Get Ticket \$10$/ })).toBeVisible();
+  await page.getByRole("button", { name: /^Get Ticket \$10$/ }).click();
   await expect(page.locator("#ticket-name")).toBeFocused();
   expect(page.url()).toContain("/?event=browser-ticket-event");
   await expect(page.locator("#ticket-purchase")).toContainText("General Admission");
@@ -182,7 +182,7 @@ test("Stripe decline leaves payment retryable without creating a ticket", async 
 test("RSVP event keeps RSVP form and never shows payment controls", async ({ page }) => {
   await page.goto("/?event=browser-test-event");
   await expect(page.getByRole("button", { name: "RSVP", exact: true })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Get Ticket", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^Get Ticket/ })).toHaveCount(0);
   await expect(page.locator("#ticket-purchase")).toHaveCount(0);
 });
 
@@ -353,7 +353,7 @@ for (const url of ["/", "/?event=cuban-night-social-2026-11-09"]) {
     await page.goto(url);
     await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("LOCAL ONLY — November 9 Event");
     await expect(page.getByText("No events are currently open.")).toHaveCount(0);
-    await page.getByRole("button", { name: "Get Ticket", exact: true }).click();
+    await page.getByRole("button", { name: /^Get Ticket \$10$/ }).click();
     await expect(page.getByLabel("Name", { exact: true })).toBeVisible();
     await expect(page.getByText("General Admission", { exact: false })).toBeVisible();
     await expect(page.getByText("$10", { exact: true }).first()).toBeVisible();
