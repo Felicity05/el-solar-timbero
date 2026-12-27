@@ -1,15 +1,183 @@
-/* Multiple print layers are clearer here than inside a long arbitrary utility. */
+.hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  min-height: clamp(30rem, 42vw, 51rem);
+  background: var(--color-light-gold) url("/artwork/timbero/paper-ultrawide.webp") center top / cover no-repeat;
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container-type: size;
+  isolation: isolate;
+}
+
 .scene::after {
   content: "";
   position: absolute;
   inset: 0;
+  z-index: 1;
+  pointer-events: none;
   background:
-    linear-gradient(90deg, color-mix(in srgb, var(--color-background) 90%, transparent) 0%, color-mix(in srgb, var(--color-background) 70%, transparent) 34%, transparent 62%),
-    linear-gradient(0deg, var(--color-background) 0%, transparent 18%);
+    url("/artwork/timbero/palms-clean.png") -5vw -6vw / 32vw auto no-repeat,
+    url("/artwork/timbero/palms-clean.png") right -5vw top -6vw / 32vw auto no-repeat;
 }
 
-@media (max-width: 640px) {
-  .scene::after {
-    background: linear-gradient(0deg, var(--color-background) 0%, transparent 38%);
+.scene img {
+  position: absolute;
+  height: auto;
+}
+
+.flag {
+  width: min(28vw, 55cqh);
+  left: -0.2%;
+  top: 0%;
+  mask-image: linear-gradient(black 48%, transparent);
+}
+
+.havana {
+  right: -3%;
+  bottom: 25%;
+  width: 31%;
+  mask-image: linear-gradient(black 68%, transparent);
+}
+
+.drummer,
+.dancer {
+  z-index: 2;
+}
+
+.drummer {
+  left: 2%;
+  bottom: -2%;
+  width: min(30vw, 57cqh);
+  transform: translateX(-26%);
+}
+
+.dancer {
+  right: 0%;
+  bottom: -2%;
+  width: min(31vw, 76cqh);
+  transform: translateX(15%);
+}
+
+.content {
+  width: min(48%, 970px);
+  margin-left: max(24%, calc(50% - 505px));
+  padding-bottom: 1rem;
+  position: relative;
+}
+
+.poster {
+  width: min(110%, 800px);
+  position: relative;
+  left: 48%;
+  transform: translateX(-50%);
+  container-type: inline-size;
+  text-align: center;
+}
+
+.logo {
+  width: 48%;
+  height: auto;
+  margin: 0 auto;
+}
+
+.presents {
+  margin-top: -1%;
+  font-size: 4.2cqw;
+  line-height: 1;
+}
+
+.title {
+  width: 86%;
+  margin: 0 auto;
+  --hero-title-shadow: 4px 4px 0 var(--color-navy);
+  background: url("/artwork/timbero/header_banner_red.png") center top / 100% auto no-repeat;
+}
+
+.longTitle {
+  margin: 2% auto;
+  width: 90%;
+  font-size: 8cqw;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.tagline {
+  margin-top: -1%;
+  font-size: 5.75cqw;
+  line-height: 1.2;
+  text-shadow: 1px 1px var(--color-dark-primary);
+}
+
+.divider {
+  width: 94%;
+  height: auto;
+  margin: -2.5% auto 0;
+}
+
+.divider + div {
+  margin-top: 10px;
+}
+
+@media (max-width: 560px) {
+  .hero {
+    --scene-height: 46vw;
+    min-height: 0;
+  }
+
+  .title {
+    --hero-title-shadow: 2px 2px 0 var(--color-navy);
+  }
+
+  .scene {
+    height: var(--scene-height);
+    mask-image: linear-gradient(black 86%, transparent);
+  }
+
+  .flag {
+    width: 28%;
+    top: 1%;
+  }
+
+  .drummer {
+    width: 24%;
+  }
+
+  .dancer {
+    width: 28%;
+  }
+
+  .poster {
+    width: 64%;
+    min-height: var(--scene-height);
+    left: 46%;
+    transform: translateX(-46%);
+  }
+
+  .presents {
+    font-size: max(11px, 4.2cqw);
+  }
+
+  .tagline {
+    font-size: max(15px, 5.75cqw);
+    text-wrap: balance;
+    text-shadow: 0.5px 0.5px var(--color-dark-primary);
+  }
+
+  .content {
+    width: 100%;
+    margin: 0;
+    padding: 0 1rem 2rem;
+    text-align: center;
+  }
+
+  .divider + div {
+    margin-top: 2px;
   }
 }

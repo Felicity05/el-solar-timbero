@@ -18,6 +18,7 @@
   --color-gold: #ab8946;
   --color-light-paper: #fce3a6;
   --color-dark-gold: #ac8a43;
+  --color-light-yellow: #fede9f;
 }
 
 @theme inline {
@@ -51,7 +52,7 @@
   }
 
   ::selection {
-    background: var(--color-primary);
+    background: var(--color-navy);
     color: var(--color-surface);
   }
 
@@ -77,9 +78,10 @@
 /* Shared print treatments. Layout and typography belong in component Tailwind classes. */
 @layer components {
   .paper-surface {
-    background-color: var(--color-background);
+    background-color: var(--color-light-gold);
     background-image:
-      url("/artwork/paper-grain.svg"), radial-gradient(ellipse at 0 12%, #a45d2430, transparent 48%), radial-gradient(ellipse at 100% 78%, #b7792425, transparent 42%),
+      url("/artwork/paper-grain.svg"), radial-gradient(ellipse at 0 12%, #a45d2430, transparent 48%),
+      radial-gradient(ellipse at 100% 78%, #b7792425, transparent 42%),
       linear-gradient(90deg, #9d64251c, transparent 4%, transparent 96%, #9d642522);
   }
 

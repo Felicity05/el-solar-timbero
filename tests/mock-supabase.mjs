@@ -346,7 +346,7 @@ createServer(async (req, res) => {
   if (["/rest/v1/rpc/get_rsvp_event", "/rest/v1/rpc/get_available_rsvp_events"].includes(req.url) && req.method === "POST") {
     const event = {
       slug: "browser-test-event",
-      name: "LOCAL ONLY — Browser Test Event",
+      name: fixture.eventName ?? "LOCAL ONLY — Browser Test Event",
       event_date: "2026-12-31",
       starts_at: "2027-01-01T01:00:00Z",
       ends_at: "2027-01-01T04:00:00Z",

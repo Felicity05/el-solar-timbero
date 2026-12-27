@@ -351,7 +351,7 @@ for (const url of ["/", "/?event=cuban-night-social-2026-11-09"]) {
   test(`November ticket returned by discovery renders the purchase experience at ${url}`, async ({ page, request }) => {
     await request.post("http://127.0.0.1:54329/fixture", { data: { novemberTicket: true } });
     await page.goto(url);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("LOCAL ONLY — November 9 Event");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("LOCAL ONLY — November 9 Event");
     await expect(page.getByText("No events are currently open.")).toHaveCount(0);
     await page.getByRole("button", { name: "Get Ticket", exact: true }).click();
     await expect(page.getByLabel("Name", { exact: true })).toBeVisible();
