@@ -52,7 +52,7 @@ export default function HeroTitle({ name }: { name: string }) {
           </textPath>
         </text>
         {curvedSubtitle && (
-          <g transform={`translate(${subtitleOffsetX} ${-subtitleLift})`}>
+          <g className="mobile:-translate-x-1 mobile:translate-y-2" transform={`translate(${subtitleOffsetX} ${-subtitleLift})`}>
             <image
               href="/artwork/timbero/lines_left.png"
               style={{ transformBox: "fill-box", transformOrigin: "center", transform: `rotate(${leftLineRotation}deg)` }}

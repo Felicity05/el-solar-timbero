@@ -42,6 +42,10 @@ test("automatically shows the next event without rendering the preserved upcomin
   await expect(page.getByRole("navigation", { name: "Available events" })).toHaveCount(0);
   await expect(page.getByRole("checkbox")).toHaveCount(0);
   await captureState(page, info, "rsvp-form");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.getByRole("button", { name: "Reserve My Spot" }).press("Enter");
+  await expect(page.locator("#name")).toBeFocused();
+  await expect(page.locator("#name")).toBeInViewport();
   await page.goto("/?event=browser-later-event");
   await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("LOCAL ONLY — Later Event");
   await expect(page.locator("time")).toHaveAttribute("datetime", "2027-01-04");

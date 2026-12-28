@@ -23,8 +23,8 @@ test("ticket CTA stays on page; styled $10 form initializes once and embeds Paym
   const before = await (await request.get("http://127.0.0.1:54329/ticket-state")).json();
   expect(before.orders).toHaveLength(0);
   await captureState(page, info, "ticket-form");
-  await expect(page.getByRole("button", { name: /^Get Ticket \$10$/ })).toBeVisible();
-  await page.getByRole("button", { name: /^Get Ticket \$10$/ }).click();
+  await expect(page.getByRole("button", { name: /^Get My Ticket \$10$/ })).toBeVisible();
+  await page.getByRole("button", { name: /^Get My Ticket \$10$/ }).click();
   await expect(page.locator("#ticket-name")).toBeFocused();
   expect(page.url()).toContain("/?event=browser-ticket-event");
   await expect(page.locator("#ticket-purchase")).toContainText("General Admission");
@@ -182,7 +182,7 @@ test("Stripe decline leaves payment retryable without creating a ticket", async 
 test("RSVP event keeps RSVP form and never shows payment controls", async ({ page }) => {
   await page.goto("/?event=browser-test-event");
   await expect(page.getByRole("button", { name: "RSVP", exact: true })).toBeVisible();
-  await expect(page.getByRole("button", { name: /^Get Ticket/ })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^Get My Ticket/ })).toHaveCount(0);
   await expect(page.locator("#ticket-purchase")).toHaveCount(0);
 });
 
@@ -271,6 +271,7 @@ test("sales closed discovery and a direct initialization both reject sales witho
   expect(state.orders).toHaveLength(0);
   expect(state.intents).toHaveLength(0);
   await expect(page.locator('header a[href^="#"]')).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^(Get My Ticket|Reserve My Spot)/ })).toHaveCount(0);
   await captureState(page, info, "ticket-sales-closed");
 });
 
@@ -353,7 +354,7 @@ for (const url of ["/", "/?event=cuban-night-social-2026-11-09"]) {
     await page.goto(url);
     await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("LOCAL ONLY — November 9 Event");
     await expect(page.getByText("No events are currently open.")).toHaveCount(0);
-    await page.getByRole("button", { name: /^Get Ticket \$10$/ }).click();
+    await page.getByRole("button", { name: /^Get My Ticket \$10$/ }).click();
     await expect(page.getByLabel("Name", { exact: true })).toBeVisible();
     await expect(page.getByText("General Admission", { exact: false })).toBeVisible();
     await expect(page.getByText("$10", { exact: true }).first()).toBeVisible();
@@ -379,6 +380,7 @@ test("a future sale has no header action until the purchase form opens", async (
   await page.goto("/?event=browser-ticket-event");
   await expect(page.getByText("This event is published. Tickets are not on sale yet.")).toBeVisible();
   await expect(page.locator('header a[href^="#"]')).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^(Get My Ticket|Reserve My Spot)/ })).toHaveCount(0);
   await expect(page.locator("#ticket-purchase")).toHaveCount(0);
 });
 
@@ -387,6 +389,7 @@ test("sold out event stays visible with no purchase form or promise of door admi
   await request.post("http://127.0.0.1:54329/fixture", { data: { soldOut: true } });
   await page.goto("/?event=browser-ticket-event");
   await expect(page.locator('header a[href^="#"]')).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^(Get My Ticket|Reserve My Spot)/ })).toHaveCount(0);
   await expect(page.getByRole("heading", { name: /Tickets are sold out/i })).toBeVisible();
   await expect(page.getByLabel("Name", { exact: true })).toHaveCount(0);
   await expect(page.getByText("You can still come and pay at the door!", { exact: true })).toHaveCount(0);

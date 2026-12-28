@@ -89,7 +89,7 @@ try {
   });
   async function attendee(number) {
     await page.goto(`${url}/?event=${slug}`);
-    await page.getByRole("button", { name: "Get Ticket", exact: true }).click();
+    await page.getByRole("button", { name: "Get My Ticket $10", exact: true }).click();
     await page.getByLabel("Name", { exact: true }).fill("Local Stripe Buyer");
     await page.getByLabel("Phone number", { exact: true }).fill(number);
     await page.getByLabel("Email", { exact: true }).fill("local-ticket@example.com");

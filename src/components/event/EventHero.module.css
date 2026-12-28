@@ -158,6 +158,39 @@
   }
 }
 
+@media (min-width: 641px) and (max-width: 1000px) {
+  .hero {
+    min-height: 48vw;
+  }
+
+  .poster {
+    left: 51%;
+  }
+
+  .content {
+    width: min(56%, 480px);
+    margin-left: max(21%, calc(48% - 230px));
+    padding-bottom: 0;
+  }
+
+  .poster {
+    --space-before-cta: 1rem;
+  }
+
+  .drummer {
+    left: 2%;
+    width: min(32vw, 55cqh);
+  }
+
+  .havana {
+    right: -8%;
+  }
+
+  .dancer {
+    right: 0.5%;
+  }
+}
+
 @media (max-width: 640px) {
   .scene::before {
     --left-palm-rotation: 10deg;
@@ -203,12 +236,19 @@
     width: 30%;
   }
 
+  .havana {
+    right: -5%;
+  }
+
   .drummer {
+    top: 35%;
     width: 32%;
+    left: 1%;
   }
 
   .dancer {
     width: 33%;
+    bottom: -3%;
   }
 
   .content,
@@ -217,8 +257,10 @@
   }
 
   .poster {
-    --space-before-cta: 2.5rem;
-    --heading-bottom-padding: 1rem;
+    --space-before-cta: 1.5rem;
+    --space-before-tagline: 2%;
+    --space-after-tagline: -1%;
+    --space-before-event-details: 0.5rem;
   }
 
   .posterHeading {
@@ -237,7 +279,27 @@
 
   .tagline {
     font-size: max(15px, 5.75cqw);
-    text-wrap: balance;
+    text-wrap: nowrap;
     text-shadow: 0.5px 0.5px var(--color-dark-primary);
+  }
+}
+
+@media (max-width: 390px) {
+  .tagline {
+    text-wrap: balance;
+  }
+}
+
+@media (max-width: 350px) {
+  .flag {
+    top: 5vw;
+  }
+
+  .drummer {
+    top: 38%;
+  }
+
+  .havana {
+    bottom: 34%;
   }
 }

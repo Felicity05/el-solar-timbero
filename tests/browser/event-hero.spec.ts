@@ -23,7 +23,7 @@ for (const [name, banner, subtitle] of [
     const tagline = hero.getByText("Timba, Son y lo mejor de la música cubana", { exact: true });
     await expect(tagline).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
-    const widths = info.project.name === "mobile" ? [320, 375, 390, 425, 560, 561, 640] : [641, 720, 768, 1024, 1366, 1440, 1920, 3440];
+    const widths = info.project.name === "mobile" ? [320, 350, 351, 375, 390, 391, 425, 560, 561, 640] : [641, 720, 768, 820, 1000, 1001, 1024, 1366, 1440, 1920, 3440];
     for (const width of widths) {
       await test.step(`${width}px`, async () => {
         await page.setViewportSize({ width, height: 1000 });
@@ -35,6 +35,23 @@ for (const [name, banner, subtitle] of [
           expect(box.left).toBeGreaterThanOrEqual(title.left);
           expect(box.right).toBeLessThanOrEqual(title.right);
         }
+        const script = await tagline.evaluate((el) => {
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          return range.getBoundingClientRect().toJSON();
+        });
+        if (width <= 560) {
+          const lines = await tagline.evaluate((el) => Math.round(el.clientHeight / parseFloat(getComputedStyle(el).lineHeight)));
+          expect(lines).toBe(width <= 390 ? 2 : 1);
+        }
+        expect(script.left).toBeGreaterThanOrEqual(0);
+        expect(script.right).toBeLessThanOrEqual(width);
+        // The desktop tagline uses a negative margin inside the SVG's bottom whitespace.
+        const subtitle = await heading
+          .locator("textPath")
+          .last()
+          .evaluate((el) => el.getBoundingClientRect().toJSON());
+        expect(script.top).toBeGreaterThanOrEqual(subtitle.bottom);
         if (width <= 560) {
           const scene = hero.locator('div[aria-hidden="true"]').first();
           const art = await scene.evaluate((node) => node.getBoundingClientRect().toJSON());
@@ -45,6 +62,25 @@ for (const [name, banner, subtitle] of [
     }
   });
 }
+
+test("long event subtitles wrap without covering the tagline", async ({ page, request }, info) => {
+  const name = "Cuban Night Social with special guests from Havana";
+  await request.post(`${mock}/fixture`, { data: { eventName: name } });
+  await page.goto("/");
+  const heading = page.getByRole("heading", { level: 1, name, exact: true });
+  await expect(heading.locator("textPath")).toHaveCount(1);
+  const subtitle = heading.locator('span[aria-hidden="true"]');
+  await expect(subtitle).toHaveText("Social with special guests from Havana");
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of info.project.name === "mobile" ? [320, 560, 640] : [641, 1000, 1366, 3440]) {
+    await page.setViewportSize({ width, height: 1000 });
+    const box = await subtitle.evaluate((el) => el.getBoundingClientRect().toJSON());
+    const tagline = await page.getByText("Timba, Son y lo mejor de la música cubana").evaluate((el) => el.getBoundingClientRect().toJSON());
+    expect(box.left).toBeGreaterThanOrEqual(0);
+    expect(box.right).toBeLessThanOrEqual(width);
+    expect(box.bottom).toBeLessThanOrEqual(tagline.top + 0.25 * tagline.height);
+  }
+});
 
 for (const timezoneId of ["America/Los_Angeles", "Asia/Tokyo"]) {
   test.describe(timezoneId, () => {
@@ -69,12 +105,23 @@ for (const timezoneId of ["America/Los_Angeles", "Asia/Tokyo"]) {
       await expect(hero.locator("time")).toHaveText("Monday, January 11");
       await expect(hero.locator(".event-date")).toContainText("8PM – Midnight");
       await expect(hero.locator(".event-location")).toHaveText("Guantanamera – 939 8th Ave, New York, NY");
-      await expect(hero.getByRole("button", { name: "Get Ticket $10.50", exact: true })).toBeVisible();
+      await expect(hero.getByRole("button", { name: "Get My Ticket $10.50", exact: true })).toBeVisible();
       await expect(page.locator("#ticket-purchase")).toContainText("$10.50");
       if (timezoneId === "Asia/Tokyo") {
-        for (const width of info.project.name === "mobile" ? [320, 390, 560, 561] : [641, 768, 1366, 3440]) {
+        for (const width of info.project.name === "mobile" ? [320, 350, 390, 560, 561, 640] : [641, 768, 820, 1000, 1001, 1366, 3440]) {
           await page.setViewportSize({ width, height: 1000 });
+          // Resizing can switch the responsive image sources before the next frame.
+          await expect.poll(() => hero.locator("img").evaluateAll((images) => images.every((image) => image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0))).toBe(true);
           await captureState(page, info, `poster-details-${width}`);
+          const action = hero.getByRole("button", { name: "Get My Ticket $10.50", exact: true });
+          await expect(action.locator('img[alt=""]')).toBeVisible();
+          await expect(action).toHaveCSS("filter", /drop-shadow/);
+          const bounds = await action.evaluate((el) => el.getBoundingClientRect().toJSON());
+          expect(bounds.left).toBeGreaterThanOrEqual(7);
+          expect(bounds.right).toBeLessThanOrEqual(width - 7);
+          expect(bounds.height).toBeGreaterThanOrEqual(44);
+          const label = action.getByText("Get My Ticket", { exact: true });
+          expect(await label.evaluate((el) => el.clientHeight <= Math.ceil(parseFloat(getComputedStyle(el).lineHeight)))).toBe(true);
           const details = hero.locator(".event-date, .event-location");
           expect(await details.evaluateAll((rows) => rows.every((row) => row.scrollWidth <= row.clientWidth))).toBe(true);
           const clock = hero.locator(".event-date span > svg");
@@ -108,7 +155,13 @@ for (const timezoneId of ["America/Los_Angeles", "Asia/Tokyo"]) {
               }),
             ).toBe(true);
             expect(venue.top).toBeGreaterThanOrEqual(Math.max(drummer.top, dancer.top));
-            expect(venue.bottom).toBeLessThanOrEqual(Math.min(drummer.bottom, dancer.bottom));
+            expect(name.bottom).toBeLessThanOrEqual(Math.min(drummer.bottom, dancer.bottom));
+            const scene = await figures
+              .first()
+              .locator("..")
+              .evaluate((el) => el.getBoundingClientRect().toJSON());
+            expect(venue.bottom).toBeLessThanOrEqual(scene.bottom);
+            expect(bounds.top).toBeGreaterThan(venue.bottom);
           }
         }
       }
