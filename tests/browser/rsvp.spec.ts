@@ -36,10 +36,24 @@ test.beforeEach(async ({ request }) => {
   await request.post("http://127.0.0.1:54329/reset");
 });
 
+test("RSVP gift card instructions explain eligibility without promising a paid ticket benefit", async ({ page, request }) => {
+  await request.post("http://127.0.0.1:54329/fixture", { data: { rsvpPromotion: true } });
+  await page.goto("/");
+  const banner = page.getByRole("region", { name: "Guantanamera Gift Card Offer" });
+  await expect(banner).toContainText("An RSVP does not guarantee a gift card.");
+  await expect(banner).not.toContainText("$15");
+  await expect(page.getByText(/\$15 at the door/)).toHaveCount(0);
+  await banner.getByRole("link", { name: "How to use it" }).click();
+  await expect(page.getByRole("complementary", { name: "Gift card instructions" })).toBeFocused();
+  await expect(page.getByRole("checkbox")).toHaveJSProperty("required", true);
+});
+
 test("automatically shows the next event without rendering the preserved upcoming list", async ({ page }, info) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("LOCAL ONLY — Browser Test Event");
   await expect(page.getByRole("navigation", { name: "Available events" })).toHaveCount(0);
+  await expect(page.locator("#gift-card-offer, #gift-card-instructions")).toHaveCount(0);
+  await expect(page.getByText(/\$15 at the door/)).toHaveCount(0);
   await expect(page.getByRole("checkbox")).toHaveCount(0);
   await captureState(page, info, "rsvp-form");
   await page.emulateMedia({ reducedMotion: "reduce" });

@@ -11,7 +11,7 @@ export default function EventHero({ event, cta }: { event: RsvpEvent; cta?: Reac
       <div aria-hidden="true" className="pb-1.5">
         <div className="bg-dark-primary h-1" />
       </div>
-      <section className={styles.hero} aria-labelledby="event-title">
+      <section className={styles.hero} data-gift-card={event.disclaimer_version !== null} aria-labelledby="event-title">
         <div className={styles.scene} aria-hidden="true">
           <Image src="/artwork/timbero/flag-vintage-copy.png" alt="" width={490} height={262} sizes="(max-width: 540px) 38vw, min(28vw, 572px)" loading="eager" className={styles.flag} />
           <Image src="/artwork/timbero/havana-rising.png" alt="" width={583} height={284} sizes="32vw" loading="eager" className={styles.havana} />

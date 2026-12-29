@@ -354,7 +354,7 @@ createServer(async (req, res) => {
       venue_name: "Local Test Venue",
       venue_address: "LOCAL ONLY",
       open: true,
-      disclaimer_version: null,
+      disclaimer_version: fixture.rsvpPromotion ? "browser-rsvp-gift-card-v1" : null,
     };
     const later = {
       ...event,

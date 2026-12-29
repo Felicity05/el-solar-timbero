@@ -22,6 +22,8 @@ test("ticket CTA stays on page; styled $10 form initializes once and embeds Paym
   await page.goto("/?event=browser-ticket-event");
   const before = await (await request.get("http://127.0.0.1:54329/ticket-state")).json();
   expect(before.orders).toHaveLength(0);
+  await expect(page.getByRole("link", { name: "How to use it" })).toHaveCount(0);
+  await expect(page.locator("#gift-card-instructions")).toHaveCount(0);
   await captureState(page, info, "ticket-form");
   await expect(page.getByRole("button", { name: /^Get My Ticket \$10$/ })).toBeVisible();
   await page.getByRole("button", { name: /^Get My Ticket \$10$/ }).click();
@@ -286,9 +288,56 @@ test("sales closing after payment fields load is checked again before Stripe con
   await expect(page.locator("form")).toHaveCount(0);
 });
 
+test("Midnight gift card precedes the form on phones and sits to its left on larger screens", async ({ page, request }, info) => {
+  await request.post("http://127.0.0.1:54329/fixture", { data: { ticketPromotion: true } });
+  await page.goto("/?event=browser-ticket-event");
+  const panel = page.locator("#gift-card-instructions");
+  await expect(panel.locator("h2 img")).toHaveCount(2);
+  const card = panel.locator('img[src*="Midnight-Havana"]');
+  await expect(card).toBeVisible();
+  await card.evaluate((image: HTMLImageElement) => image.decode());
+  const desktopHeights: Record<number, number> = { 1280: 720, 1366: 768, 1440: 800, 1512: 827, 1920: 1080 };
+  for (const width of info.project.name === "mobile" ? [320, 390, 640] : [641, 768, 1000, 1001, ...Object.keys(desktopHeights).map(Number)]) {
+    await page.setViewportSize({ width, height: desktopHeights[width] ?? 1000 });
+    await captureState(page, info, `gift-layout-${width}`);
+    if (width > 1000) {
+      const offer = page.getByRole("region", { name: "Guantanamera Gift Card Included" });
+      const icon = await offer.locator("div[aria-hidden=true]").boundingBox();
+      const text = await offer.getByRole("heading").boundingBox();
+      const link = await offer.getByRole("link").boundingBox();
+      if (!icon || !text || !link) throw new Error("Missing gift card banner content");
+      // The desktop offer is intentionally shifted 60px left of the page center.
+      expect(Math.abs((icon.x + text.x + text.width) / 2 - (width / 2 - 60))).toBeLessThan(1);
+      expect(icon.x).toBeGreaterThanOrEqual(0);
+      expect(text.x + text.width).toBeLessThan(link.x);
+      expect(link.x + link.width).toBeLessThanOrEqual(width);
+    }
+    if (desktopHeights[width]) {
+      await expect(page.getByRole("region", { name: "Guantanamera Gift Card Included" })).toBeInViewport({ ratio: 1 });
+      await expect(page.getByText("$15 at the door via Venmo, Zelle or Cash", { exact: true })).toBeInViewport({ ratio: 1 });
+    }
+    const gift = await panel.evaluate((el) => el.getBoundingClientRect().toJSON());
+    const form = await page.locator("#ticket-purchase").evaluate((el) => el.getBoundingClientRect().toJSON());
+    expect(gift.left).toBeGreaterThanOrEqual(0);
+    expect(form.right).toBeLessThanOrEqual(width);
+    if (width <= 640) {
+      expect(gift.bottom).toBeLessThanOrEqual(form.top);
+    } else {
+      expect(gift.right).toBeLessThanOrEqual(form.left);
+      expect(gift.top).toBeCloseTo(form.top);
+    }
+  }
+});
+
 test("ticket gift-card offer requires acknowledgment before creating an order or payment", async ({ page, request }, info) => {
   await request.post("http://127.0.0.1:54329/fixture", { data: { ticketPromotion: true } });
   await page.goto("/?event=browser-ticket-event");
+  const link = page.getByRole("link", { name: "How to use it" });
+  await expect(link).toHaveAttribute("href", "#gift-card-instructions");
+  await link.press("Enter");
+  const panel = page.getByRole("complementary", { name: "Included with your ticket" });
+  await expect(panel).toBeFocused();
+  await expect(panel.getByRole("heading", { name: "At the restaurant" })).toBeInViewport();
   await fillTicket(page);
   const checkbox = page.getByRole("checkbox");
   await expect(checkbox).toHaveCount(1);

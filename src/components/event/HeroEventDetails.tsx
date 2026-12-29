@@ -4,7 +4,7 @@ import type { EventDetailsData } from "./EventDetails";
 
 export default function HeroEventDetails({ event }: { event: EventDetailsData }) {
   return (
-    <div className="text-foreground mobile:text-center mx-auto mt-(--space-before-event-details) grid w-fit max-w-full gap-y-1 text-left font-serif text-[clamp(15px,3.65cqw,30px)] leading-[1.12] [overflow-wrap:anywhere]">
+    <div className="text-dark-grey mobile:text-center mx-auto mt-(--space-before-event-details) grid w-fit max-w-full gap-y-1 text-left font-serif text-[clamp(15px,3.65cqw,30px)] leading-[1.12] [overflow-wrap:anywhere]">
       <div className="event-date mobile:block flex items-start gap-[0.3em]">
         <FaCalendarDays aria-hidden="true" className="text-dark-primary mobile:inline-block mobile:mr-[0.3em] mobile:align-[-0.1em] size-[1em] shrink-0" />
         <p className="mobile:contents">

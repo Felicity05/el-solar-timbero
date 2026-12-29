@@ -1,4 +1,5 @@
 "use client";
+import RegistrationLayout from "@/components/event/RegistrationLayout";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { Elements } from "@stripe/react-stripe-js";
 import { type Appearance, loadStripe } from "@stripe/stripe-js";
@@ -218,7 +219,7 @@ export default function TicketPurchaseForm({ slug, event, priceCents, currency, 
         </dialog>
       )}
       {hero}
-      <div className="narrow:px-4 tablet:grid-cols-[minmax(0,1fr)_220px] tablet:gap-7.5 tablet:px-7.5 tablet:py-10.5 mobile:block mobile:px-5 mobile:pt-5 mobile:pb-7.5 relative grid grid-cols-[minmax(0,1fr)_310px] gap-13.5 px-16 pt-8 pb-15">
+      <RegistrationLayout aside={aside} hasGiftCard={event.disclaimer_version !== null}>
         <section id="ticket-purchase" className="tablet:px-3 mobile:px-1 mobile:pb-5.75 min-w-0 scroll-mt-6 px-4 pb-6.5" aria-labelledby="ticket-title">
           <h2
             id="ticket-title"
@@ -392,8 +393,7 @@ export default function TicketPurchaseForm({ slug, event, priceCents, currency, 
             WhatsApp or Instagram.
           </p>
         </section>
-        {aside}
-      </div>
+      </RegistrationLayout>
     </div>
   );
 }

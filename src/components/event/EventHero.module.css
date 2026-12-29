@@ -119,9 +119,9 @@
 }
 
 .poster {
-  --space-before-tagline: -1%;
-  --space-after-tagline: -2%;
-  --space-before-event-details: 0.5rem;
+  --space-before-tagline: -0.5%;
+  --space-after-tagline: -2.5%;
+  --space-before-event-details: 0.3rem;
   --space-before-cta: 1.5rem;
 }
 
@@ -136,6 +136,17 @@
   width: 94%;
   height: auto;
   margin: var(--space-after-tagline) auto 0;
+}
+
+@media (min-width: 1001px) {
+  /* Leave room for the header, divider rules and gift-card banner. */
+  .hero[data-gift-card="true"] {
+    min-height: min(clamp(30rem, 42vw, 51rem), 100svh - 12.5rem);
+  }
+
+  .hero[data-gift-card="true"] .poster {
+    max-width: clamp(30rem, 145svh - 29rem, 800px);
+  }
 }
 
 @media (max-width: 1000px) {
@@ -161,6 +172,7 @@
 @media (min-width: 641px) and (max-width: 1000px) {
   .hero {
     min-height: 48vw;
+    padding-bottom: 0.8rem;
   }
 
   .poster {
@@ -215,7 +227,7 @@
 
 @media (max-width: 560px) {
   .hero {
-    padding-bottom: 2rem;
+    padding-bottom: 0.5rem;
     justify-items: center;
     min-height: 0;
   }

@@ -145,7 +145,7 @@ Suggested commit — `feat: redesign event hero with vintage Cuban poster stylin
 
 **Priority: high. Effort: medium.**
 
-- [ ] Create `GiftCardBanner` and `GiftCardPanel`. Link “How to use it” to the instructions on the same page.
+- [x] Create `GiftCardBanner` and `GiftCardPanel`. Link “How to use it” to the instructions on the same page.
 - [ ] Use the event’s promotion configuration and admission mode. Keep language consistent with [ticket promotion validation](../src/lib/tickets/promotion.ts) and the RSVP consent rules.
 - [ ] Show paid-ticket wording only for eligible paid events. Use appropriate wording for eligible free events. Hide the offer, panel and promotion consent when there is no promotion.
 - [ ] Explain what to show at the door and what to show the restaurant. Keep the instructions accessible on phones.
