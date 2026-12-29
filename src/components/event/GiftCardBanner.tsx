@@ -1,3 +1,5 @@
+import { rsvpGiftCardEligibility } from "@/lib/rsvp/rsvp";
+import { ticketGiftCardAmount } from "@/lib/tickets/promotion";
 import Image from "next/image";
 import { BsCreditCardFill } from "react-icons/bs";
 import { FaGift } from "react-icons/fa6";
@@ -12,7 +14,7 @@ export default function GiftCardBanner({ ticketed }: { ticketed: boolean }) {
         <Image src="/artwork/timbero/left-emphasis.png" alt="" width={45} height={57} className="mobile:h-12 h-15 w-auto" />
         <span className="text-dark-primary mobile:text-[3.75rem] relative flex h-[0.75em] w-[1em] items-center justify-center text-[4.5rem]">
           <BsCreditCardFill className="absolute size-[1em]" />
-          <span className="text-light-yellow absolute top-[70%] left-[65%] -translate-1/2 font-serif text-[0.40em] leading-none tracking-tighter">{ticketed ? "$15" : <FaGift />}</span>
+          <span className="text-light-yellow absolute top-[70%] left-[65%] -translate-1/2 font-serif text-[0.40em] leading-none tracking-tighter">{ticketed ? ticketGiftCardAmount : <FaGift />}</span>
         </span>
         <Image src="/artwork/timbero/right-emphasis.png" alt="" width={45} height={57} className="mobile:h-12 h-15 w-auto" />
       </div>
@@ -26,7 +28,7 @@ export default function GiftCardBanner({ ticketed }: { ticketed: boolean }) {
               Use it for <strong className="text-dark-primary font-bold">food &amp; drinks any day</strong>, even after the social. No expiration date!
             </>
           ) : (
-            "An RSVP does not guarantee a gift card."
+            rsvpGiftCardEligibility
           )}
         </p>
       </div>

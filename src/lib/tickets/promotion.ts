@@ -1,8 +1,9 @@
 import { z } from "zod";
 import { rsvpSchema, validateRsvp } from "../rsvp/rsvp-validation";
 
+export const ticketGiftCardAmount = "$15";
 export const ticketGiftCardDisclaimer =
-  "I understand that my ticket purchase includes a $15 Guantanamera gift card. Guantanamera is responsible for issuing and managing the gift card, and my phone number may be shared with Guantanamera to fulfill this offer.";
+  `I understand that my ticket purchase includes a ${ticketGiftCardAmount} Guantanamera gift card. Guantanamera is responsible for issuing and managing the gift card, and my phone number may be shared with Guantanamera to fulfill this offer.`;
 export const ticketGiftCardNote = "Your admission ticket QR code is separate from any gift-card redemption instructions provided by Guantanamera.";
 
 export function validateTicketAttendee(data: FormData, version: string | null) {

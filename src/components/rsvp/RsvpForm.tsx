@@ -1,5 +1,5 @@
 import { useState, type Ref } from "react";
-import { giftCardDisclaimer, referralSources, type RsvpField, type RsvpState } from "@/lib/rsvp/rsvp";
+import { giftCardDisclaimer, referralSources, rsvpGiftCardEligibility, type RsvpField, type RsvpState } from "@/lib/rsvp/rsvp";
 
 import { controlClassName, labelClassName } from "../shared/form-styles";
 
@@ -172,7 +172,7 @@ export default function RsvpForm({ state, formAction, pending, errorSummaryRef, 
               </label>
               {fieldError("giftCardDisclaimerAccepted")}
               <p className="text-muted mobile:text-[12px] mt-2.75 pl-9 text-[13px] leading-[1.45]">
-                An RSVP does not guarantee a gift card. Guantanamera determines eligibility and sends its own gift-card QR codes.
+                {rsvpGiftCardEligibility} Guantanamera determines eligibility and sends its own gift-card QR codes.
               </p>
             </div>
           )}

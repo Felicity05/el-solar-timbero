@@ -23,7 +23,8 @@ test("ticket CTA stays on page; styled $10 form initializes once and embeds Paym
   const before = await (await request.get("http://127.0.0.1:54329/ticket-state")).json();
   expect(before.orders).toHaveLength(0);
   await expect(page.getByRole("link", { name: "How to use it" })).toHaveCount(0);
-  await expect(page.locator("#gift-card-instructions")).toHaveCount(0);
+  await expect(page.locator("#gift-card-offer, #gift-card-instructions")).toHaveCount(0);
+  await expect(page.locator('[name="giftCardDisclaimerAccepted"], [name="displayed_disclaimer_version"]')).toHaveCount(0);
   await captureState(page, info, "ticket-form");
   await expect(page.getByRole("button", { name: /^Get My Ticket \$10$/ })).toBeVisible();
   await page.getByRole("button", { name: /^Get My Ticket \$10$/ }).click();
@@ -333,11 +334,15 @@ test("ticket gift-card offer requires acknowledgment before creating an order or
   await request.post("http://127.0.0.1:54329/fixture", { data: { ticketPromotion: true } });
   await page.goto("/?event=browser-ticket-event");
   const link = page.getByRole("link", { name: "How to use it" });
+  await expect(page.getByRole("region", { name: "Guantanamera Gift Card Included" })).toContainText("$15");
+  await expect(page.locator('[name="displayed_disclaimer_version"]')).toHaveValue("2026-10-26-ticket-gift-card-v1");
   await expect(link).toHaveAttribute("href", "#gift-card-instructions");
   await link.press("Enter");
   const panel = page.getByRole("complementary", { name: "Included with your ticket" });
   await expect(panel).toBeFocused();
   await expect(panel.getByRole("heading", { name: "At the restaurant" })).toBeInViewport();
+  await expect(panel.getByText("Show the ticket QR code from your confirmation email.")).toBeInViewport({ ratio: 1 });
+  await expect(panel.getByText(/Show your server the Guantanamera gift card QR code sent via SMS/)).toBeInViewport({ ratio: 1 });
   await fillTicket(page);
   const checkbox = page.getByRole("checkbox");
   await expect(checkbox).toHaveCount(1);

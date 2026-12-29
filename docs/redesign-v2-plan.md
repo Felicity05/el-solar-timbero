@@ -146,13 +146,33 @@ Suggested commit — `feat: redesign event hero with vintage Cuban poster stylin
 **Priority: high. Effort: medium.**
 
 - [x] Create `GiftCardBanner` and `GiftCardPanel`. Link “How to use it” to the instructions on the same page.
-- [ ] Use the event’s promotion configuration and admission mode. Keep language consistent with [ticket promotion validation](../src/lib/tickets/promotion.ts) and the RSVP consent rules.
-- [ ] Show paid-ticket wording only for eligible paid events. Use appropriate wording for eligible free events. Hide the offer, panel and promotion consent when there is no promotion.
-- [ ] Explain what to show at the door and what to show the restaurant. Keep the instructions accessible on phones.
+- [x] Use the event’s promotion configuration and admission mode. Keep language consistent with [ticket promotion validation](../src/lib/tickets/promotion.ts) and the RSVP consent rules.
+- [x] Show paid-ticket wording only for eligible paid events. Use appropriate wording for eligible free events. Hide the offer, panel and promotion consent when there is no promotion.
+- [x] Explain what to show at the door and what to show the restaurant. Keep the instructions accessible on phones.
 
 **Exit check** — Verify all four combinations of RSVP or paid admission, each with and without a promotion. No ineligible event promises a gift card.
 
 Suggested commit — `feat: add responsive gift card promotion and redemption details`
+
+### Phase 3.5 — Configurable door pricing
+
+**Priority: high. Effort: medium.**
+
+- [ ] Add a new Supabase migration for `public.events.door_price_cents`, a nullable positive integer with no default. Leave existing events at `NULL`. Defer any historical backfill to a separate, optional script.
+- [ ] Update `admin_save_event()` to save or clear the price and preserve it when an older client omits the field. Copy it in `admin_duplicate_event()`, expose it in `get_available_rsvp_events()` and verify that `admin_event_detail()` returns it.
+- [ ] Add an optional door price beside the online price in `EventForm.tsx` for ticketed events. In `src/lib/admin/events.ts`, reuse `priceCents()` to validate dollar input and convert it to cents. Clear the price on blank input or a switch to RSVP.
+- [ ] Extend the discovery schema in `rsvp-event.ts`. Use `formatEventPrice()` in `EventExperience.tsx` and pass the formatted price to `HeroCta.tsx`. Show “`<doorPrice>` at the door via Venmo, Zelle or Cash” only for ticketed events with a configured price.
+- [ ] Update the closed state in `TicketResult.tsx` to use the message below when a door price is configured. Replace `<doorPrice>` with the formatted amount. With no price, show only “Online sales are now closed.” Avoid inviting guests to sold-out events, including when the sales window has closed.
+- [ ] Set a $15 door price for the local ticketed fixture in `supabase/seed.local.sql`. Test creating, editing, duplicating and clearing prices, including fractional dollars, invalid values and V1 compatibility.
+- [ ] Run database, unit and browser tests. Review the hero and sales-closed page on mobile and desktop for priced, unpriced, sold-out and RSVP events.
+
+**Sales-closed message with a configured door price**
+
+> Online sales are now closed. You can still come and pay at the door. `<doorPrice>` at the door via Venmo, Zelle or Cash. Thank you for your love and support to the Cuban dance community in NYC. Can't wait to see you tonight!
+
+**Exit check** — The hero and closed page use the same event-specific door price. Online ticket prices, Stripe charges, gift card values, existing orders and QR codes remain unchanged.
+
+Suggested commit — `feat: configure door pricing per event`
 
 ### Phase 4 — Registration layout and attendee fields
 

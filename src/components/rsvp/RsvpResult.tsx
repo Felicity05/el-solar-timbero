@@ -1,3 +1,4 @@
+import { rsvpGiftCardEligibility } from "@/lib/rsvp/rsvp";
 import type { RsvpEvent } from "@/lib/rsvp/rsvp-event";
 import EventResultLayout from "@/components/event/EventResultLayout";
 import EventResultCard from "@/components/event/EventResultCard";
@@ -32,7 +33,7 @@ export default function RsvpResult({ kind, event }: { event: RsvpEvent; kind: "s
     description = (
       <p className="mobile:text-[16px] mx-auto max-w-115 text-[18px] leading-[1.4]">
         We’ve saved your RSVP and will share updates on Instagram.
-        {event?.disclaimer_version && " Guantanamera will handle promotional e-gift-card communication separately. An RSVP does not guarantee a gift card."}
+        {event && event.disclaimer_version !== null && ` Guantanamera will handle promotional e-gift-card communication separately. ${rsvpGiftCardEligibility}`}
       </p>
     );
   } else {

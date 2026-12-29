@@ -44,8 +44,13 @@ test("RSVP gift card instructions explain eligibility without promising a paid t
   await expect(banner).not.toContainText("$15");
   await expect(page.getByText(/\$15 at the door/)).toHaveCount(0);
   await banner.getByRole("link", { name: "How to use it" }).click();
-  await expect(page.getByRole("complementary", { name: "Gift card instructions" })).toBeFocused();
-  await expect(page.getByRole("checkbox")).toHaveJSProperty("required", true);
+  const panel = page.getByRole("complementary", { name: "Gift card instructions" });
+  await expect(panel).toBeFocused();
+  await expect(panel.getByText("Use your RSVP details for check-in.")).toBeInViewport({ ratio: 1 });
+  await expect(panel.getByText(/If Guantanamera sends you a gift card QR code/)).toBeInViewport({ ratio: 1 });
+  await expect(panel).not.toContainText("Included with your ticket");
+  await expect(page.locator('[name="displayed_disclaimer_version"]')).toHaveValue("browser-rsvp-gift-card-v1");
+  await expect(page.getByRole("checkbox", { name: /promotional e-gift-card offer/ })).toHaveJSProperty("required", true);
 });
 
 test("automatically shows the next event without rendering the preserved upcoming list", async ({ page }, info) => {
@@ -55,6 +60,8 @@ test("automatically shows the next event without rendering the preserved upcomin
   await expect(page.locator("#gift-card-offer, #gift-card-instructions")).toHaveCount(0);
   await expect(page.getByText(/\$15 at the door/)).toHaveCount(0);
   await expect(page.getByRole("checkbox")).toHaveCount(0);
+  await expect(page.locator('[name="displayed_disclaimer_version"]')).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "How to use it" })).toHaveCount(0);
   await captureState(page, info, "rsvp-form");
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.getByRole("button", { name: "Reserve My Spot" }).press("Enter");
