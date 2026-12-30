@@ -35,7 +35,13 @@ test("admin authorization, create, edit, configuration-only duplicate and toggle
   await page.getByLabel("Publish at (event timezone)", { exact: true }).fill("2033-01-01T10:00");
   await expect(page.getByLabel("Unique event slug")).toHaveValue("admin-browser-test-2033-01-09");
   await page.getByRole("combobox", { name: "Gift-card disclaimer", exact: true }).selectOption("guantanamera-ticket-2026-10-26");
+  const doorPrice = page.getByLabel("Door price (USD, optional)");
+  await expect(doorPrice).toHaveValue("");
+  await page.getByLabel("Admission mode").selectOption("rsvp");
+  await expect(doorPrice).toHaveCount(0);
+  await page.getByLabel("Admission mode").selectOption("ticketed");
   await page.getByRole("combobox", { name: "Ticket type", exact: true }).selectOption("VIP");
+  await doorPrice.fill("15.50");
   await page.getByLabel("Unique event slug").evaluate((input: HTMLInputElement) => {
     input.value = "browser-forged-slug";
   });
@@ -67,10 +73,13 @@ test("admin authorization, create, edit, configuration-only duplicate and toggle
   await expect(page.getByRole("combobox", { name: "Gift-card disclaimer", exact: true })).toHaveValue("guantanamera-ticket-2026-10-26");
   await expect(page.getByRole("combobox", { name: "Ticket type", exact: true })).toHaveValue("VIP");
   await expect(page.getByRole("button", { name: "Regenerate PIN" })).toBeVisible();
+  await expect(doorPrice).toHaveValue("15.50");
+  await doorPrice.clear();
   await page.getByLabel("Event name", { exact: true }).fill("Edited event");
   await page.getByRole("button", { name: "Save Event" }).click();
   await expect(page.getByText("Event saved.")).toBeVisible();
   await page.reload();
+  await expect(doorPrice).toHaveValue("");
   await expect(page.getByLabel("Event name", { exact: true })).toHaveValue("Edited event");
   await expect(page.getByLabel("Unique event slug")).toHaveValue("admin-browser-test-2033-01-09");
   await page.getByLabel("Event date", { exact: true }).fill("2033-01-10");

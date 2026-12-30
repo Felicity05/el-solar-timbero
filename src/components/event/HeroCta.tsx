@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { outlinedButtonStyle } from "@/components/shared/button-styles";
 
-export default function HeroCta({ price }: { price?: string }) {
+export default function HeroCta({ price, doorPrice }: { price?: string; doorPrice?: string }) {
   const ticketed = price !== undefined;
 
   function goToForm() {
@@ -32,7 +32,7 @@ export default function HeroCta({ price }: { price?: string }) {
           "Reserve My Spot"
         )}
       </button>
-      {ticketed && <p className="mobile:text-[1em] mobile:mt-1 text-dark-grey font-serif text-[1.3em] font-semibold tracking-tight">$15 at the door via Venmo, Zelle or Cash</p>}
+      {ticketed && doorPrice && <p className="mobile:text-[1em] mobile:mt-1 text-dark-grey font-serif text-[1.3em] font-semibold tracking-tight">{doorPrice} at the door via Venmo, Zelle or Cash</p>}
     </>
   );
 }

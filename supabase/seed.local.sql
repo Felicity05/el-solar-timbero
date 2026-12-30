@@ -37,10 +37,10 @@ values (
 
 -- Clearly fake paid event; never create a real production event from a seed.
 insert into public.events(slug,name,event_date,description,venue_name,venue_address,starts_at,ends_at,
- timezone,status,rsvp_open,admission_mode,ticket_sales_open)
+ timezone,status,rsvp_open,admission_mode,ticket_sales_open,door_price_cents)
 values('dev-ticket-test-2026-12-30','LOCAL DEV — $10 Ticket Test Event','2026-12-30',
  'LOCAL ONLY. Stripe test mode. Not a real event.','Test Venue','LOCAL DEVELOPMENT ONLY',
- '2026-12-30 20:00:00-05','2026-12-30 23:00:00-05','America/New_York','published',false,'ticketed',true)
+ '2026-12-30 20:00:00-05','2026-12-30 23:00:00-05','America/New_York','published',false,'ticketed',true,1500)
 on conflict(slug) do nothing;
 insert into public.ticket_types(event_id,name,price_cents,currency)
 select id,'General Admission',1000,'usd' from public.events where slug='dev-ticket-test-2026-12-30'

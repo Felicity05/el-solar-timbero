@@ -30,11 +30,7 @@ test("admin auth refuses secret/service keys in the publishable-key setting", ()
   }
 });
 
-test("generated slugs, timezone choices and time-only fields preserve local calendar dates", () => {
-  assert.equal(eventSlug("¡El Sólár Timbero!", "2033-01-09"), "el-solar-timbero-2033-01-09");
-  assert.ok(timezoneOptions("US/Eastern").includes("America/New_York"));
-  assert.ok(timezoneOptions("US/Eastern").includes("US/Eastern"));
-  assert.equal(new Set(timezoneOptions("UTC")).size, timezoneOptions("UTC").length);
+function ticketedEventForm() {
   const form = new FormData();
   const values = {
     slug: "event-2032-12-31",
@@ -52,6 +48,42 @@ test("generated slugs, timezone choices and time-only fields preserve local cale
     end_time: "01:30",
   };
   for (const [key, value] of Object.entries(values)) form.set(key, value);
+  return form;
+}
+
+test("door pricing is optional, exact to the cent and ignored for RSVP", () => {
+  const form = ticketedEventForm();
+  const legacy = parseAdminEvent(form);
+  assert.ok(legacy.success);
+  assert.equal(legacy.data.door_price_cents, undefined);
+  for (const [value, cents] of [
+    ["", null],
+    ["15.50", 1550],
+    ["0.01", 1],
+  ] as const) {
+    form.set("door_price", value);
+    const parsed = parseAdminEvent(form);
+    assert.ok(parsed.success);
+    assert.equal(parsed.data.door_price_cents, cents);
+    assert.equal(parsed.data.price_cents, 1000);
+  }
+  for (const invalid of ["0", "-1", "1.001", "1e3", "abc"]) {
+    form.set("door_price", invalid);
+    assert.equal(parseAdminEvent(form).success, false);
+  }
+  form.set("door_price", "15");
+  form.set("admission_mode", "rsvp");
+  const rsvp = parseAdminEvent(form);
+  assert.ok(rsvp.success);
+  assert.equal(rsvp.data.door_price_cents, null);
+});
+
+test("generated slugs, timezone choices and time-only fields preserve local calendar dates", () => {
+  assert.equal(eventSlug("¡El Sólár Timbero!", "2033-01-09"), "el-solar-timbero-2033-01-09");
+  assert.ok(timezoneOptions("US/Eastern").includes("America/New_York"));
+  assert.ok(timezoneOptions("US/Eastern").includes("US/Eastern"));
+  assert.equal(new Set(timezoneOptions("UTC")).size, timezoneOptions("UTC").length);
+  const form = ticketedEventForm();
   const parsed = parseAdminEvent(form);
   assert.ok(parsed.success);
   assert.equal(parsed.data.starts_at_local, "2032-12-31T20:00");

@@ -43,7 +43,12 @@ export default function EventExperience({ state }: { state: EventState }) {
           returnUrl={ticketReturnUrl()}
           hero={
             <>
-              <EventHero event={event} cta={<HeroCta price={formatEventPrice(event.price_cents!, event.currency!)} />} />
+              <EventHero
+                event={event}
+                cta={
+                  <HeroCta price={formatEventPrice(event.price_cents!, event.currency!)} doorPrice={event.door_price_cents ? formatEventPrice(event.door_price_cents, event.currency!) : undefined} />
+                }
+              />
               {banner}
             </>
           }

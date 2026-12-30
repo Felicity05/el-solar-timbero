@@ -160,11 +160,23 @@ export default function EventForm({ detail, now, options }: { detail?: AdminDeta
                 ))}
               </select>
             </label>
+            {field("ticket_description", "Ticket description", ticket?.description ?? "")}
             <label className={labelClassName}>
-              Price (USD)
+              Online ticket price (USD)
               <input name="price" type="number" min="0.01" step="0.01" defaultValue={((ticket?.price_cents ?? 1000) / 100).toFixed(2)} required className={controlClassName} />
             </label>
-            {field("ticket_description", "Ticket description", ticket?.description ?? "")}
+            <label className={labelClassName}>
+              Door price (USD, optional)
+              <input
+                name="door_price"
+                type="number"
+                min="0.01"
+                max="999999.99"
+                step="0.01"
+                defaultValue={event?.door_price_cents ? (event.door_price_cents / 100).toFixed(2) : ""}
+                className={controlClassName}
+              />
+            </label>
             {field("sales_start_local", "Sales start (optional, event timezone)", localInput(ticket?.sales_start_at ?? null, timezone), { type: "datetime-local" })}
             {field("sales_end_local", "Sales end (optional, event timezone)", localInput(ticket?.sales_end_at ?? null, timezone), { type: "datetime-local" })}
           </div>

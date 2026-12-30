@@ -198,7 +198,7 @@ async function fillTicket(page: Page) {
 
 for (const scenario of [
   { name: "initialization-error", fixture: { ticketFailure: true }, text: "We couldn’t complete this request." },
-  { name: "sales-closed", fixture: { ticketClosed: true }, text: "Sales are now closed" },
+  { name: "sales-closed", fixture: { ticketClosed: true }, text: "are now closed." },
   { name: "rate-limited", fixture: { rateLimited: true }, text: "Too many attempts." },
   { name: "processing", fixture: { processing: true }, text: "Processing payment" },
   { name: "checking-existing-payment", fixture: { checking: true }, text: "We’re checking an existing payment." },
@@ -264,9 +264,8 @@ test("already purchased without browser credential shows event details but no ti
 test("sales closed discovery and a direct initialization both reject sales without an order", async ({ page, request }, info) => {
   await request.post("http://127.0.0.1:54329/fixture", { data: { salesClosed: true } });
   await page.goto("/?event=browser-ticket-event");
-  await expect(page.getByRole("heading", { name: "Sales are now closed for this event", exact: true })).toBeVisible();
-  await expect(page.getByText("You can still come and pay at the door!", { exact: true })).toBeVisible();
-  await expect(page.getByText("See you tonight at El Solar!", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Online sales are now closed.", exact: true })).toBeVisible();
+  await expect(page.getByText(/pay at the door|at the door via|love and support/i)).toHaveCount(0);
   await expect(page.locator("form")).toHaveCount(0);
   await expect(page.getByRole("img", { name: "Ticket QR code", exact: true })).toHaveCount(0);
   await expect(page.locator(".event-date")).toHaveCount(1);
@@ -278,19 +277,33 @@ test("sales closed discovery and a direct initialization both reject sales witho
   await captureState(page, info, "ticket-sales-closed");
 });
 
+test("closed sales use the configured door price only while capacity remains", async ({ page, request }) => {
+  const fixture = "http://127.0.0.1:54329/fixture";
+  await request.post(fixture, { data: { salesClosed: true, posterDetails: { door_price_cents: 1750 } } });
+  await page.goto("/?event=browser-ticket-event");
+  await expect(page.getByRole("heading", { name: "Online sales are now closed.", exact: true })).toBeVisible();
+  await expect(page.getByText("You can still come and pay at the door. $17.50 at the door via Venmo, Zelle or Cash.", { exact: true })).toBeVisible();
+  await expect(page.getByText("Thank you for your love and support to the Cuban dance community in NYC. Can't wait to see you tonight!", { exact: true })).toBeVisible();
+  await request.post(fixture, { data: { soldOut: true } });
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Online sales are now closed.", exact: true })).toBeVisible();
+  await expect(page.getByText(/pay at the door|at the door via|love and support/i)).toHaveCount(0);
+});
+
 test("sales closing after payment fields load is checked again before Stripe confirmation", async ({ page, request }) => {
   await page.goto("/?event=browser-ticket-event");
   await fillTicket(page);
   await expect(page.getByRole("button", { name: "Buy Now", exact: true })).toBeEnabled();
-  await request.post("http://127.0.0.1:54329/fixture", { data: { salesClosed: true } });
+  await request.post("http://127.0.0.1:54329/fixture", { data: { salesClosed: true, posterDetails: { door_price_cents: 1500 } } });
   await page.getByRole("button", { name: "Buy Now", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Sales are now closed for this event", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Online sales are now closed.", exact: true })).toBeVisible();
+  await expect(page.getByText(/\$15 at the door via Venmo, Zelle or Cash/)).toBeVisible();
   expect(await page.evaluate(() => (window as unknown as { __confirmCalls?: number }).__confirmCalls ?? 0)).toBe(0);
   await expect(page.locator("form")).toHaveCount(0);
 });
 
 test("Midnight gift card precedes the form on phones and sits to its left on larger screens", async ({ page, request }, info) => {
-  await request.post("http://127.0.0.1:54329/fixture", { data: { ticketPromotion: true } });
+  await request.post("http://127.0.0.1:54329/fixture", { data: { ticketPromotion: true, posterDetails: { door_price_cents: 1500 } } });
   await page.goto("/?event=browser-ticket-event");
   const panel = page.locator("#gift-card-instructions");
   await expect(panel.locator("h2 img")).toHaveCount(2);
@@ -440,13 +453,13 @@ test("a future sale has no header action until the purchase form opens", async (
 
 test("sold out event stays visible with no purchase form or promise of door admission", async ({ page, request }) => {
   await request.post("http://127.0.0.1:54329/ticket-mode");
-  await request.post("http://127.0.0.1:54329/fixture", { data: { soldOut: true } });
+  await request.post("http://127.0.0.1:54329/fixture", { data: { soldOut: true, posterDetails: { door_price_cents: 1500 } } });
   await page.goto("/?event=browser-ticket-event");
   await expect(page.locator('header a[href^="#"]')).toHaveCount(0);
   await expect(page.getByRole("button", { name: /^(Get My Ticket|Reserve My Spot)/ })).toHaveCount(0);
   await expect(page.getByRole("heading", { name: /Tickets are sold out/i })).toBeVisible();
   await expect(page.getByLabel("Name", { exact: true })).toHaveCount(0);
-  await expect(page.getByText("You can still come and pay at the door!", { exact: true })).toHaveCount(0);
+  await expect(page.getByText(/pay at the door|at the door via/i)).toHaveCount(0);
 });
 
 test("expired reservation clears payment fields and allows retry without confirming the canceled payment", async ({ page, request }) => {

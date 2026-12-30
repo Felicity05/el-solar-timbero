@@ -56,6 +56,22 @@ async function fulfill(db: PGlite, o: Awaited<ReturnType<typeof init>>, id: stri
     `EST-${randomBytes(6).toString("hex").toUpperCase()}`,
   ]);
 }
+test("door prices default to null for historical and new events and accept only positive cents", async () => {
+  const db = await fixture();
+  try {
+    const prices = await db.query("select door_price_cents from public.events where slug in ('cuban-night-social-2026-10-12', 'paid-test')");
+    assert.deepEqual(prices.rows, [{ door_price_cents: null }, { door_price_cents: null }]);
+
+    const update = (price: number | null) => db.query("update public.events set door_price_cents = $1 where slug = 'paid-test' returning door_price_cents", [price]);
+    assert.deepEqual((await update(1550)).rows, [{ door_price_cents: 1550 }]);
+    await assert.rejects(update(0), { code: "23514" });
+    await assert.rejects(update(-1), { code: "23514" });
+    assert.deepEqual((await update(null)).rows, [{ door_price_cents: null }]);
+  } finally {
+    await db.close();
+  }
+});
+
 test("ticket migration preserves historical RSVP and enforces purchase/fulfillment invariants", async () => {
   const db = await fixture();
   try {

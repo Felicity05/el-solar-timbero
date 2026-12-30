@@ -118,6 +118,11 @@ export default function TicketPurchaseForm({ slug, event, priceCents, currency, 
     return () => clearTimeout(timer);
   }, [version, session, expired, slug, initializeAction, event.disclaimer_version]);
 
+  // Checkout can close after the page loads. Refresh capacity and door pricing before inviting walk-ins.
+  useEffect(() => {
+    if (session?.status === "closed") router.refresh();
+  }, [session?.status, router]);
+
   if (session?.status === "sold_out") return <TicketResult kind="sold_out" event={event} />;
   if (session?.status === "closed") {
     return <TicketResult kind="closed" event={event} />;

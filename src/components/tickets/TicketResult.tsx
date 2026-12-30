@@ -1,5 +1,6 @@
 "use client";
 import { useEffect } from "react";
+import { formatEventPrice } from "@/lib/events/format-event";
 import Link from "next/link";
 import type { RsvpEvent } from "@/lib/rsvp/rsvp-event";
 import type { TicketDisplay } from "@/lib/tickets/types";
@@ -43,13 +44,14 @@ export default function TicketResult({ kind, ticket, event, message }: TicketRes
   } else if (kind === "closed") {
     title = (
       <>
-        <span className="print-ink-text text-navy">Sales are now closed</span>
+        <span className="print-ink-text text-navy">Online sales</span>
         <br />
-        <span className="print-ink-text text-primary">for this event</span>
+        <span className="print-ink-text text-primary">are now closed.</span>
       </>
     );
-    subtitle = "You can still come and pay at the door!";
-    description = "See you tonight at El Solar!";
+    const doorPrice = event?.sales_closed && !event.sold_out && event.door_price_cents && event.currency ? formatEventPrice(event.door_price_cents, event.currency) : null;
+    subtitle = doorPrice ? `You can still come and pay at the door. ${doorPrice} at the door via Venmo, Zelle or Cash.` : "";
+    description = doorPrice ? "Thank you for your love and support to the Cuban dance community in NYC. Can't wait to see you tonight!" : "";
   } else if (kind === "not_started") {
     title = (
       <>
@@ -83,7 +85,7 @@ export default function TicketResult({ kind, ticket, event, message }: TicketRes
   }
 
   return (
-    <EventResultLayout title={title} subtitle={subtitle} description={<p className="mobile:text-[16px] mx-auto max-w-115 text-[18px] leading-[1.4]">{description}</p>}>
+    <EventResultLayout title={title} subtitle={subtitle} description={description && <p className="mobile:text-[16px] mx-auto max-w-115 text-[18px] leading-[1.4]">{description}</p>}>
       {ticket && <TicketCard ticket={ticket} />}
       {!ticket && event && <EventResultCard name={event.name} event={event} showAdmission={kind !== "closed" && kind !== "sold_out"} />}
       {kind !== "closed" && (

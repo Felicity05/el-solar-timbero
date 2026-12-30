@@ -20,6 +20,7 @@ const eventSchema = z.object({
   needs_reservation_cleanup: z.boolean().optional(),
   disclaimer_version: z.string().nullable(),
   admission_mode: z.enum(["rsvp", "ticketed"]).default("rsvp"),
+  door_price_cents: z.number().int().positive().nullish(),
   price_cents: z.number().int().positive().nullable().optional(),
   currency: z.string().nullable().optional(),
   ticket_type_name: z.string().nullable().optional(),

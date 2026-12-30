@@ -82,6 +82,18 @@ test("long event subtitles wrap without covering the tagline", async ({ page, re
   }
 });
 
+test("ticketed events with a gift card hide missing and null door prices", async ({ page, request }) => {
+  await request.post(`${mock}/ticket-mode`);
+  await page.route("https://js.stripe.com/**", (route) => route.abort());
+  for (const posterDetails of [{}, { door_price_cents: null }]) {
+    await request.post(`${mock}/fixture`, { data: { ticketPromotion: true, posterDetails } });
+    await page.goto("/?event=browser-ticket-event");
+    await expect(page.getByRole("button", { name: "Get My Ticket $10", exact: true })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Guantanamera Gift Card Included" })).toContainText("$15");
+    await expect(page.getByText(/at the door via/i)).toHaveCount(0);
+  }
+});
+
 for (const timezoneId of ["America/Los_Angeles", "Asia/Tokyo"]) {
   test.describe(timezoneId, () => {
     test.use({ timezoneId });
@@ -97,6 +109,7 @@ for (const timezoneId of ["America/Los_Angeles", "Asia/Tokyo"]) {
         venue_name: "Guantanamera",
         venue_address: "939 8th Ave, New York, NY",
         price_cents: 1050,
+        door_price_cents: 1750,
       };
       await request.post(`${mock}/fixture`, { data: { posterDetails } });
       await page.route("https://js.stripe.com/**", (route) => route.abort());
@@ -106,6 +119,7 @@ for (const timezoneId of ["America/Los_Angeles", "Asia/Tokyo"]) {
       await expect(hero.locator(".event-date")).toContainText("8PM – Midnight");
       await expect(hero.locator(".event-location")).toHaveText("Guantanamera – 939 8th Ave, New York, NY");
       await expect(hero.getByRole("button", { name: "Get My Ticket $10.50", exact: true })).toBeVisible();
+      await expect(hero.getByText("$17.50 at the door via Venmo, Zelle or Cash", { exact: true })).toBeVisible();
       await expect(page.locator("#ticket-purchase")).toContainText("$10.50");
       if (timezoneId === "Asia/Tokyo") {
         for (const width of info.project.name === "mobile" ? [320, 350, 390, 560, 561, 640] : [641, 768, 820, 1000, 1001, 1366, 3440]) {

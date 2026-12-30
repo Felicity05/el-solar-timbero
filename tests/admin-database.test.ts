@@ -37,9 +37,43 @@ const config = {
   sales_start_local: "",
   sales_end_local: "",
 };
-async function save(db: PGlite, value = config, id: string | null = null) {
+async function save(db: PGlite, value: typeof config & { door_price_cents?: number | null } = config, id: string | null = null) {
   return (await db.query<{ value: string }>("select public.admin_save_event($1,$2::jsonb) value", [id, JSON.stringify(value)])).rows[0].value;
 }
+test("door pricing survives duplication and older clients, clears explicitly and stays separate from online pricing", async () => {
+  const db = await database();
+  try {
+    const id = await save(db, { ...config, door_price_cents: 1500 });
+    const detail = async (eventId: string) => (await db.query<{ price: number | null }>("select public.admin_event_detail($1)->'event'->'door_price_cents' as price", [eventId])).rows[0].price;
+    const discover = async () =>
+      (
+        await db.query<{ door: number | null; online: number | null }>(
+          "select e->'door_price_cents' as door, e->'price_cents' as online from jsonb_array_elements(public.get_available_rsvp_events()) e where e->>'slug'=$1",
+          [config.slug],
+        )
+      ).rows[0];
+
+    assert.equal(await detail(id), 1500);
+    assert.deepEqual(await discover(), { door: 1500, online: 1000 });
+    const copy = (await db.query<{ id: string }>("select public.admin_duplicate_event($1) as id", [id])).rows[0].id;
+    assert.equal(await detail(copy), 1500);
+
+    await save(db, { ...config, door_price_cents: 1750 }, id);
+    await save(db, config, id);
+    assert.deepEqual(await discover(), { door: 1750, online: 1000 });
+    await save(db, { ...config, door_price_cents: null }, id);
+    assert.deepEqual(await discover(), { door: null, online: 1000 });
+    assert.equal(await detail(copy), 1500);
+
+    await save(db, { ...config, door_price_cents: 1500 }, id);
+    await save(db, { ...config, admission_mode: "rsvp", rsvp_open: true, ticket_sales_open: false }, id);
+    assert.equal(await detail(id), null);
+    assert.equal((await discover()).door, null);
+  } finally {
+    await db.close();
+  }
+});
+
 test("admin configuration CRUD, scheduled publication, one ticketed window and configuration-only duplication", async () => {
   const db = await database();
   try {

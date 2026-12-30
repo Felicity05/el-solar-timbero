@@ -1,5 +1,6 @@
 import { z } from "zod";
 const localDateTime = z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/);
+const positiveCents = z.number().int().positive().max(100000000);
 export const adminEventSchema = z
   .object({
     slug: z
@@ -24,7 +25,8 @@ export const adminEventSchema = z
     gift_card_disclaimer_version: z.string().trim().max(100),
     ticket_name: z.string().trim().max(200),
     ticket_description: z.string().trim().max(2000),
-    price_cents: z.number().int().positive().max(100000000),
+    price_cents: positiveCents,
+    door_price_cents: positiveCents.nullish(),
     ticket_active: z.boolean(),
     ticket_capacity: z.number().int().positive().max(1000000).nullable(),
     sales_start_local: z.union([localDateTime, z.literal("")]),
@@ -71,6 +73,13 @@ export function parseAdminEvent(data: FormData) {
     if (end <= start) endDay.setUTCDate(endDay.getUTCDate() + 1);
     fields.ends_at_local = `${Number.isNaN(endDay.getTime()) ? "" : endDay.toISOString().slice(0, 10)}T${end}`;
   }
+  // Older ticket forms omit the field. Only an explicit blank or RSVP clears the price.
+  let doorPriceCents: number | null | undefined;
+  if (fields.admission_mode === "rsvp") doorPriceCents = null;
+  else if (data.has("door_price")) {
+    const price = String(data.get("door_price")).trim();
+    doorPriceCents = price ? priceCents(price) : null;
+  }
   return adminEventSchema
     .transform((event) => ({ ...event, publication_mode: event.status, status: event.status === "scheduled" ? ("published" as const) : event.status }))
     .safeParse({
@@ -79,6 +88,7 @@ export function parseAdminEvent(data: FormData) {
       rsvp_open: data.get("rsvp_open") === "on",
       ticket_sales_open: data.get("ticket_sales_open") === "on",
       ticket_active: data.get("ticket_active") === "on",
+      door_price_cents: doorPriceCents,
       price_cents: fields.admission_mode === "ticketed" ? priceCents(String(data.get("price") ?? "")) : 1000,
     });
 }
@@ -101,6 +111,7 @@ export type AdminEvent = {
   publish_at: string;
   gift_card_disclaimer_version: string | null;
   has_check_in_pin: boolean;
+  door_price_cents?: number | null;
   ticket_capacity?: number | null;
 };
 export type AdminTicketType = { name: string; description: string | null; price_cents: number; currency: string; active: boolean; sales_start_at: string | null; sales_end_at: string | null };
