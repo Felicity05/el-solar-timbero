@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Elements } from "@stripe/react-stripe-js";
 import { type Appearance, loadStripe } from "@stripe/stripe-js";
 import { validateTicketAttendee, ticketGiftCardDisclaimer } from "@/lib/tickets/promotion";
-import { referralSources } from "@/lib/rsvp/rsvp";
+import AttendeeFields from "../event/AttendeeFields";
 import { formatEventPrice } from "@/lib/events/format-event";
 import type { TicketSession } from "@/lib/tickets/types";
 import styles from "./Checkout.module.css";
@@ -52,8 +52,6 @@ type TicketPurchaseFormProps = TicketCheckoutActions & {
   session: TicketSession | null;
   onSessionChange: (session: TicketSession | null) => void;
 };
-
-const buttonClass = "rounded-md border border-navy px-4 py-3 font-semibold disabled:opacity-50 cursor-pointer hover:bg-navy hover:text-white";
 
 export default function TicketPurchaseForm({ slug, disclaimerVersion, currency, returnUrl, session, onSessionChange, initializeAction, checkSalesAction, cancelAction }: TicketPurchaseFormProps) {
   const form = useRef<HTMLFormElement>(null);
@@ -199,7 +197,7 @@ export default function TicketPurchaseForm({ slug, disclaimerVersion, currency, 
           <div className="flex justify-center gap-4">
             <button
               type="button"
-              className={buttonClass}
+              className={styles.secondaryAction}
               disabled={cancelling}
               onClick={() => {
                 onSessionChange(null);
@@ -209,7 +207,7 @@ export default function TicketPurchaseForm({ slug, disclaimerVersion, currency, 
             >
               Try again
             </button>
-            <button type="button" className={buttonClass} disabled={cancelling} onClick={() => void cancelPurchase()}>
+            <button type="button" className={styles.secondaryAction} disabled={cancelling} onClick={() => void cancelPurchase()}>
               {cancelling ? "Cancelling…" : "Cancel"}
             </button>
           </div>
@@ -231,6 +229,7 @@ export default function TicketPurchaseForm({ slug, disclaimerVersion, currency, 
         </ol>
         <form
           hidden={payment}
+          aria-busy={starting}
           className={styles.fields}
           ref={form}
           onSubmit={(e) => e.preventDefault()}
@@ -262,54 +261,7 @@ export default function TicketPurchaseForm({ slug, disclaimerVersion, currency, 
           </p>
           <fieldset disabled={locked}>
             <legend className="sr-only">Your ticket details</legend>
-            {(
-              [
-                ["name", "Full name", "Mary Cruz", "text", "name", 100],
-                ["phone", "Phone number", 3053879927, "tel", "tel", 40],
-                ["email", "Email address", "mary@example.com", "email", "email", 254],
-              ] as const
-            ).map(([name, label, placeholder, type, autoComplete, maxLength]) => (
-              <div key={name} className={styles.field}>
-                <label htmlFor={`ticket-${name}`}>{label}</label>
-                <input
-                  className={styles.control}
-                  id={`ticket-${name}`}
-                  name={name}
-                  type={type}
-                  autoComplete={autoComplete}
-                  placeholder={placeholder.toString()}
-                  required
-                  maxLength={maxLength}
-                  autoCapitalize={name === "email" ? "none" : undefined}
-                  spellCheck={name === "email" ? false : undefined}
-                  aria-invalid={!!fieldErrors[name]}
-                  aria-describedby={[name === "phone" && "phone-hint", fieldErrors[name] && `ticket-${name}-error`].filter(Boolean).join(" ") || undefined}
-                />
-                {/*this is not showing up-- why???*/}
-                {name === "phone" && (
-                  <p className={"text-dark-grey text-sm"} id="phone-hint">
-                    Outside the US? Include + and your country code.
-                  </p>
-                )}
-                {fieldErrors[name] && (
-                  <p className="text-primary mt-1.5 text-[14px] font-semibold" id={`ticket-${name}-error`}>
-                    {fieldErrors[name]}
-                  </p>
-                )}
-              </div>
-            ))}
-            <div className={styles.field}>
-              <label htmlFor="ticket-referral">How did you hear about us?</label>
-              <select className={styles.control} id="ticket-referral" name="referralSource" defaultValue="" required aria-invalid={!!fieldErrors.referralSource}>
-                <option value="" disabled>
-                  Select an option
-                </option>
-                {referralSources.map((source) => (
-                  <option key={source}>{source}</option>
-                ))}
-              </select>
-              {fieldErrors.referralSource && <p className="text-primary mt-1.5 text-[14px] font-semibold">{fieldErrors.referralSource}</p>}
-            </div>
+            <AttendeeFields mode="ticketed" errors={fieldErrors} />
             {disclaimerVersion !== null && (
               <div className={styles.consent}>
                 <input type="hidden" name="displayed_disclaimer_version" value={disclaimerVersion} />
@@ -334,7 +286,7 @@ export default function TicketPurchaseForm({ slug, disclaimerVersion, currency, 
         </form>
 
         {editing && session?.status === "ready" && (
-          <button className={styles.buy} type="button" onClick={() => setEditing(false)}>
+          <button className={styles.primaryAction} type="button" onClick={() => setEditing(false)}>
             Return to payment
           </button>
         )}
@@ -347,7 +299,7 @@ export default function TicketPurchaseForm({ slug, disclaimerVersion, currency, 
             <p>We’re checking an existing payment. Please don’t pay again until its status is confirmed.</p>
             <button
               type="button"
-              className="mt-3 block underline"
+              className={`${styles.textAction} mt-3 block`}
               onClick={() => {
                 onSessionChange(null);
                 setVersion((v) => v + 1);
@@ -363,7 +315,7 @@ export default function TicketPurchaseForm({ slug, disclaimerVersion, currency, 
             {session.message}
             <button
               type="button"
-              className="mt-3 block underline"
+              className={`${styles.textAction} mt-3 block`}
               onClick={() => {
                 onSessionChange(null);
                 setVersion((v) => v + 1);

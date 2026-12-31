@@ -54,8 +54,8 @@ Keep the shared wrapper responsible for background, width, clipping, shadow, pag
 | [EventHero](../src/components/event/EventHero.tsx) | Couples the old Capitol, car, couple and palms to a left-aligned title | Separate decorative artwork from dynamic content. Reuse [existing artwork](../public/artwork/timbero/) and the hero CSS module. |
 | [EventDetails](../src/components/event/EventDetails.tsx) | One label appends PM to a localized time. Some prices round to whole dollars. | Share date, time range and currency formatting across the hero, form and results. |
 | [TicketPurchaseForm](../src/components/tickets/TicketPurchaseForm.tsx) and [RsvpExperience](../src/components/rsvp/RsvpExperience.tsx) | Shared registration layout | Keep RSVP eligibility and paid benefits distinct. |
-| [Button styles](../src/components/shared/button-styles.ts) | The shared string and individual callers both set font size and padding | Keep the completed outlined treatment. Separate base appearance, variant and size to avoid conflicting utilities. |
-| [Form styles](../src/components/shared/form-styles.ts) | Public, admin and check-in forms consume the same styles | Scope V2 styles to public forms and reuse attendee fields where validation allows. |
+| [Button styles](../src/components/shared/button-styles.ts) | Header and hero actions share their outlined treatment | Use the primary, secondary and text actions in [Checkout.module.css](../src/components/tickets/Checkout.module.css) for registration. |
+| [Form styles](../src/components/shared/form-styles.ts) | Admin and check-in keep their existing controls | Both public forms use [AttendeeFields](../src/components/event/AttendeeFields.tsx) and checkout styles. Each form owns its validation and consent. |
 | [TicketPurchaseForm](../src/components/tickets/TicketPurchaseForm.tsx) | Automatic payment preparation | Preserve validation, reservation handling and recovery when editing details. |
 | [TicketPayment](../src/components/tickets/TicketPayment.tsx) | Already integrates Stripe and checks sales before confirmation | Preserve the integration. Customize the surrounding UI and Stripe appearance settings. |
 
@@ -77,10 +77,8 @@ src/
 │   │   ├── EventExperience.tsx, HeroArtwork.tsx         new
 │   │   ├── EventHero.tsx, EventHero.module.css, EventDetails.tsx, HeroCta.tsx
 │   │   ├── GiftCardBanner.tsx, GiftCardPanel.tsx        new
-│   │   ├── RegistrationLayout.tsx                       new
+│   │   ├── RegistrationLayout.tsx, AttendeeFields.tsx
 │   │   └── EventResultLayout.tsx, EventResultCard.tsx
-│   ├── forms/
-│   │   └── AttendeeFields.tsx, FormField.tsx, FormSelect.tsx   new as needed
 │   ├── tickets/
 │   │   ├── TicketExperience.tsx, TicketPurchaseForm.tsx
 │   │   ├── TicketSummary.tsx, Checkout.module.css
@@ -91,7 +89,6 @@ src/
 │   │   └── RsvpExperience.tsx, RsvpForm.tsx, RsvpResult.tsx, EventClosed.tsx
 │   └── shared/
 │       ├── button-styles.ts, form-styles.ts
-│       ├── public-form-styles.ts                        new if needed
 │       └── ElSolarLogoLink.tsx, GuantanameraLogoLink.tsx, InstagramLink.tsx
 └── lib/
     ├── events/
@@ -179,9 +176,9 @@ Suggested commit — `feat: configure door pricing per event`
 
 - [x] Use the responsive Malecón form and receipt layout for free RSVP and paid checkout.
 - [x] Use `RegistrationLayout` for RSVP and paid tickets. Move page-level paid ticket states into `TicketExperience` and retire the unused `BrandPanel`.
-- [ ] Share full name, email, phone and referral fields where practical. Preserve input names, autocomplete, field errors, focus behavior, hidden anti-spam fields and accessible labels.
-- [ ] Keep validation and consent specific to each flow. Separate public control styles from internal forms.
-- [ ] Reuse the shared button treatment for primary, secondary and text-link actions. Keep buttons for actions and links for navigation. Include keyboard focus, disabled, pending and reduced-motion states.
+- [x] Share full name, email, phone and referral fields where practical. Preserve input names, autocomplete, field errors, focus behavior, hidden anti-spam fields and accessible labels.
+- [x] Keep validation and consent specific to each flow. Separate public control styles from internal forms.
+- [x] Reuse the shared button treatment for primary, secondary and text-link actions. Keep buttons for actions and links for navigation. Include keyboard focus, disabled, pending and reduced-motion states.
 
 **Exit check** — Both forms remain functional with the current payment behavior. Admin and check-in styles are unchanged.
 

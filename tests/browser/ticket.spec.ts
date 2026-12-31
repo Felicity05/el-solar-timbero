@@ -226,10 +226,15 @@ test("ticket validation and secure payment preparation", async ({ page, request 
   await page.getByLabel("Full name", { exact: true }).fill("X");
   await page.getByLabel("Email address", { exact: true }).focus();
   await expect(page.locator("#ticket-name")).toHaveAttribute("aria-invalid", "true");
+  await expect(page.locator("#ticket-name")).toHaveAccessibleDescription("Enter your name.");
+  await page.locator("#ticket-referral").focus();
+  await page.locator("#ticket-phone").focus();
+  await expect(page.locator("#ticket-referral")).toHaveAccessibleDescription("Choose how you heard about us.");
   await captureState(page, info, "ticket-validation");
   await request.post("http://127.0.0.1:54329/fixture", { data: { ticketDelay: 3000 } });
   await fillTicket(page);
   await expect(page.getByText("Preparing secure payment…")).toBeVisible();
+  await expect(page.locator("#ticket-phone")).toBeDisabled();
   await captureState(page, info, "ticket-payment-loading");
   await expect(page.getByRole("button", { name: "Buy Now", exact: true })).toBeEnabled();
 });

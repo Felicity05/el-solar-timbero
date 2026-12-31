@@ -36,6 +36,14 @@ for (const mode of ["rsvp", "ticketed"] as const) {
     const cta = header.locator(mode === "ticketed" ? 'a[href="#ticket-purchase"]' : 'a[href="#rsvp-title"]');
     await expect(page.locator(mode === "ticketed" ? "#ticket-purchase" : "#rsvp-title")).toBeVisible();
     const registration = page.locator(mode === "ticketed" ? "#ticket-purchase" : 'section[aria-labelledby="rsvp-title"]');
+    const controls = registration.locator("fieldset input:not([type=hidden]), fieldset select");
+    expect(await controls.evaluateAll((nodes) => nodes.map((el) => el.getAttribute("name")))).toEqual(["name", "phone", "email", "referralSource"]);
+    for (const [index, autocomplete] of ["name", "tel", "email"].entries()) {
+      await expect(controls.nth(index)).toHaveAttribute("autocomplete", autocomplete);
+    }
+    await expect(registration.locator("#phone-hint")).toBeVisible();
+    await expect(controls.nth(1)).toHaveAccessibleDescription("Outside the US? Include + and your country code.");
+    await expect(registration.locator('input[name="website"]')).toHaveAttribute("tabindex", "-1");
     await expect(registration.locator("..").locator("aside")).toHaveCount(0);
     expect(await registration.evaluate((el) => el.clientWidth === el.parentElement?.clientWidth)).toBe(true);
     await expect(cta).toHaveText(mode === "ticketed" ? "Get Tickets!" : "RSVP");

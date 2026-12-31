@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
+import styles from "./Checkout.module.css";
 
 const subscribe = () => () => {};
 export type PaymentStage = "confirming" | "received" | "preparing" | "ready";
@@ -92,7 +93,7 @@ export default function PaymentProcessingOverlay({ stage, stalled = false, onRet
         {stalled && (
           <div role="status" className="border-border border-t pt-4">
             <p>Confirmation is taking longer than usual. Please don’t pay again. You can check again or contact @el_solar_timbero for help.</p>
-            <button type="button" onClick={onRetryAction} className="print-brush font-heading text-surface mt-4 px-6 py-3 text-2xl">
+            <button type="button" onClick={onRetryAction} className={`${styles.secondaryAction} mt-4`}>
               Check again
             </button>
           </div>

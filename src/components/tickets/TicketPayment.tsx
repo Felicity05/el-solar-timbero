@@ -29,6 +29,7 @@ export function TicketPayment({ name, price, onEdit, slug, returnUrl, onPaid, on
   return (
     <form
       className={styles.payment}
+      aria-busy={busy}
       onSubmit={async (event) => {
         event.preventDefault();
         if (!stripe || !elements || inFlight.current) return;
@@ -85,8 +86,8 @@ export function TicketPayment({ name, price, onEdit, slug, returnUrl, onPaid, on
       <div className={styles.payHeader}>
         <BsCreditCard aria-hidden="true" />
         Pay by card{" "}
-        <button type="button" disabled={busy} onClick={onEdit}>
-          <span>←</span> Edit details
+        <button className={styles.textAction} type="button" disabled={busy} onClick={onEdit}>
+          <span aria-hidden="true">←</span> Edit details
         </button>
       </div>
       <PaymentElement
@@ -99,7 +100,7 @@ export function TicketPayment({ name, price, onEdit, slug, returnUrl, onPaid, on
         onLoadError={() => setError("Payment fields couldn’t load. Please refresh and try again.")}
       />
       {error && <p role="alert">{error}</p>}
-      <button className={styles.buy} type="submit" disabled={!stripe || !loaded || busy}>
+      <button className={styles.primaryAction} type="submit" disabled={!stripe || !loaded || busy}>
         {busy ? (
           "Confirming your payment…"
         ) : (

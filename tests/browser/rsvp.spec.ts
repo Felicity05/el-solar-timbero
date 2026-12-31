@@ -152,11 +152,15 @@ test("RSVP validation, submitting and rate-limit states", async ({ page, request
   await page.goto("/?event=browser-test-event");
   await page.getByRole("button", { name: "RSVP", exact: true }).click();
   await expect(page.locator("main [role=alert]")).toBeVisible();
+  await expect(page.locator("#phone")).toHaveAttribute("aria-describedby", "phone-hint phone-error");
+  await expect(page.locator("#referralSource")).toHaveAccessibleDescription("Choose how you heard about us.");
   await captureState(page, info, "rsvp-validation");
   await fillRsvp(page);
   await request.post("http://127.0.0.1:54329/fixture", { data: { rsvpDelay: 2500 } });
   await page.getByRole("button", { name: "RSVP", exact: true }).click();
   await expect(page.locator("form")).toHaveAttribute("aria-busy", "true");
+  await expect(page.getByRole("button", { name: "Saving your RSVP…" })).toBeDisabled();
+  await expect(page.locator("#phone")).toBeDisabled();
   await captureState(page, info, "rsvp-submitting");
   await expect(page.getByText("Your RSVP has been confirmed.")).toBeVisible();
   await page.goto("/?event=browser-test-event");

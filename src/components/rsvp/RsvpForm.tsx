@@ -1,6 +1,7 @@
 import { useState, type Ref } from "react";
-import { giftCardDisclaimer, referralSources, type RsvpField, type RsvpState } from "@/lib/rsvp/rsvp";
+import { giftCardDisclaimer, type RsvpState } from "@/lib/rsvp/rsvp";
 
+import AttendeeFields from "../event/AttendeeFields";
 import styles from "../tickets/Checkout.module.css";
 
 type RsvpFormProps = {
@@ -21,20 +22,7 @@ export default function RsvpForm({ state, formAction, pending, errorSummaryRef, 
     giftCardDisclaimerAccepted: false,
   });
 
-  function errorProps(field: RsvpField) {
-    return {
-      "aria-invalid": !!state.errors?.[field],
-      "aria-describedby": state.errors?.[field] ? `${field}-error` : undefined,
-    };
-  }
-
-  function fieldError(field: RsvpField) {
-    return state.errors?.[field] ? (
-      <p className="text-primary mt-1.5 text-[14px] leading-[1.35] font-semibold" id={`${field}-error`}>
-        {state.errors[field]}
-      </p>
-    ) : null;
-  }
+  const consentError = state.errors?.giftCardDisclaimerAccepted;
 
   return (
     <div className={styles.details}>
@@ -55,84 +43,7 @@ export default function RsvpForm({ state, formAction, pending, errorSummaryRef, 
         </div>
         <fieldset disabled={pending}>
           <legend className="sr-only">Your RSVP details</legend>
-          <div className={styles.field}>
-            <label htmlFor="name">Name</label>
-            <input
-              className={styles.control}
-              id="name"
-              name="name"
-              autoComplete="name"
-              placeholder="Your full name"
-              required
-              maxLength={100}
-              value={values.name}
-              onChange={(e) => setValues({ ...values, name: e.target.value })}
-              {...errorProps("name")}
-            />
-            {fieldError("name")}
-          </div>
-          <div className={styles.field}>
-            <label htmlFor="phone">Phone number</label>
-            <input
-              className={styles.control}
-              id="phone"
-              name="phone"
-              type="tel"
-              autoComplete="tel"
-              placeholder="(201) 555-0123"
-              required
-              maxLength={40}
-              value={values.phone}
-              onChange={(e) => setValues({ ...values, phone: e.target.value })}
-              {...errorProps("phone")}
-              aria-describedby={`phone-hint${state.errors?.phone ? " phone-error" : ""}`}
-            />
-            <p id="phone-hint" className="text-navy mt-1.75 text-[13px] leading-[1.45]">
-              Outside the US? Include + and your country code.
-            </p>
-            {fieldError("phone")}
-          </div>
-          <div className={styles.field}>
-            <label htmlFor="email">Email</label>
-            <input
-              className={styles.control}
-              id="email"
-              name="email"
-              type="email"
-              autoComplete="email"
-              autoCapitalize="none"
-              spellCheck={false}
-              placeholder="you@email.com"
-              required
-              maxLength={254}
-              value={values.email}
-              onChange={(e) => setValues({ ...values, email: e.target.value })}
-              {...errorProps("email")}
-            />
-            {fieldError("email")}
-          </div>
-          <div className={styles.field}>
-            <label htmlFor="referralSource">How did you hear about us?</label>
-            <select
-              className={styles.control}
-              id="referralSource"
-              name="referralSource"
-              required
-              value={values.referralSource}
-              onChange={(e) => setValues({ ...values, referralSource: e.target.value })}
-              {...errorProps("referralSource")}
-            >
-              <option value="" disabled>
-                Select an option
-              </option>
-              {referralSources.map((source) => (
-                <option key={source} value={source}>
-                  {source}
-                </option>
-              ))}
-            </select>
-            {fieldError("referralSource")}
-          </div>
+          <AttendeeFields mode="rsvp" values={values} errors={state.errors} onChange={(field, value) => setValues((current) => ({ ...current, [field]: value }))} />
           {disclaimerVersion !== null && (
             <div className={styles.consent}>
               <input type="hidden" name="displayed_disclaimer_version" value={disclaimerVersion} />
@@ -145,22 +56,26 @@ export default function RsvpForm({ state, formAction, pending, errorSummaryRef, 
                   required
                   checked={values.giftCardDisclaimerAccepted}
                   onChange={(e) => setValues({ ...values, giftCardDisclaimerAccepted: e.target.checked })}
-                  {...errorProps("giftCardDisclaimerAccepted")}
-                  aria-describedby={state.errors?.giftCardDisclaimerAccepted ? "rsvp-gift-card-note giftCardDisclaimerAccepted-error" : "rsvp-gift-card-note"}
+                  aria-invalid={!!consentError}
+                  aria-describedby={consentError ? "rsvp-gift-card-note giftCardDisclaimerAccepted-error" : "rsvp-gift-card-note"}
                 />
                 <span>{giftCardDisclaimer}</span>
               </label>
-              {fieldError("giftCardDisclaimerAccepted")}
+              {consentError && (
+                <p className="text-primary mt-1.5 text-[14px] font-semibold" id="giftCardDisclaimerAccepted-error">
+                  {consentError}
+                </p>
+              )}
             </div>
           )}
         </fieldset>
-        <button type="submit" className={styles.buy} disabled={pending}>
+        <button type="submit" className={styles.primaryAction} disabled={pending}>
           {pending ? "Saving your RSVP…" : "RSVP"}
         </button>
         <p className="text-navy mt-4 text-center text-sm leading-normal">
           We collect these details to manage this event’s RSVPs
           {disclaimerVersion !== null ? " and the offer described above" : ""}. For questions about your information, contact{" "}
-          <a className="underline underline-offset-[3px]" href="https://www.instagram.com/el_solar_timbero/" target="_blank" rel="noopener noreferrer">
+          <a className={styles.textAction} href="https://www.instagram.com/el_solar_timbero/" target="_blank" rel="noopener noreferrer">
             @elsolartimbero
           </a>
           .
