@@ -35,6 +35,9 @@ for (const mode of ["rsvp", "ticketed"] as const) {
     const widths = mobile ? [320, 360, 375, 389, 390, 419, 420, 430, 640] : [641, 720, 767, 768, 820, 959, 960, 1000, 1001, 1024, 1280, 1440, 1920, 2560, 3440];
     const cta = header.locator(mode === "ticketed" ? 'a[href="#ticket-purchase"]' : 'a[href="#rsvp-title"]');
     await expect(page.locator(mode === "ticketed" ? "#ticket-purchase" : "#rsvp-title")).toBeVisible();
+    const registration = page.locator(mode === "ticketed" ? "#ticket-purchase" : 'section[aria-labelledby="rsvp-title"]');
+    await expect(registration.locator("..").locator("aside")).toHaveCount(0);
+    expect(await registration.evaluate((el) => el.clientWidth === el.parentElement?.clientWidth)).toBe(true);
     await expect(cta).toHaveText(mode === "ticketed" ? "Get Tickets!" : "RSVP");
     await page.evaluate(() => document.fonts.ready);
     for (const width of widths) {

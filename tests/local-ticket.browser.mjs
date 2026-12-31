@@ -90,9 +90,9 @@ try {
   async function attendee(number) {
     await page.goto(`${url}/?event=${slug}`);
     await page.getByRole("button", { name: "Get My Ticket $10", exact: true }).click();
-    await page.getByLabel("Name", { exact: true }).fill("Local Stripe Buyer");
+    await page.getByLabel("Full name", { exact: true }).fill("Local Stripe Buyer");
     await page.getByLabel("Phone number", { exact: true }).fill(number);
-    await page.getByLabel("Email", { exact: true }).fill("local-ticket@example.com");
+    await page.getByLabel("Email address", { exact: true }).fill("local-ticket@example.com");
     await page.getByLabel("How did you hear about us?").selectOption("Instagram");
   }
   async function pending(number, minAttempt = 0) {

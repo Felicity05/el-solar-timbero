@@ -36,12 +36,22 @@ test.beforeEach(async ({ request }) => {
   await request.post("http://127.0.0.1:54329/reset");
 });
 
-test("RSVP gift card instructions explain eligibility without promising a paid ticket benefit", async ({ page, request }) => {
+test("RSVP gift card instructions explain eligibility without promising a paid ticket benefit", async ({ page, request }, info) => {
   await request.post("http://127.0.0.1:54329/fixture", { data: { rsvpPromotion: true } });
   await page.goto("/");
   const banner = page.getByRole("region", { name: "Guantanamera Gift Card Offer" });
   await expect(banner).toContainText("An RSVP does not guarantee a gift card.");
   await expect(banner).not.toContainText("$15");
+  const summary = page.getByRole("region", { name: "RSVP summary" });
+  await expect(summary).toContainText("Free");
+  await expect(summary).not.toContainText(/Included|\$/);
+  await expect(page.locator('#ticket-purchase, section[aria-labelledby="rsvp-title"] iframe')).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Buy Now" })).toHaveCount(0);
+  const receipt = await summary.boundingBox();
+  const form = await page.locator("form").boundingBox();
+  if (!receipt || !form) throw new Error("Missing registration layout");
+  if (page.viewportSize()!.width <= 640) expect(receipt.y + receipt.height).toBeLessThanOrEqual(form.y);
+  else expect(receipt.x).toBeGreaterThanOrEqual(form.x + form.width);
   await expect(page.getByText(/\$15 at the door/)).toHaveCount(0);
   await banner.getByRole("link", { name: "How to use it" }).click();
   const panel = page.getByRole("complementary", { name: "Gift card instructions" });
@@ -51,6 +61,7 @@ test("RSVP gift card instructions explain eligibility without promising a paid t
   await expect(panel).not.toContainText("Included with your ticket");
   await expect(page.locator('[name="displayed_disclaimer_version"]')).toHaveValue("browser-rsvp-gift-card-v1");
   await expect(page.getByRole("checkbox", { name: /promotional e-gift-card offer/ })).toHaveJSProperty("required", true);
+  await captureState(page, info, "rsvp-gift-card");
 });
 
 test("automatically shows the next event without rendering the preserved upcoming list", async ({ page }, info) => {
@@ -69,7 +80,7 @@ test("automatically shows the next event without rendering the preserved upcomin
   await expect(page.locator("#name")).toBeInViewport();
   await page.goto("/?event=browser-later-event");
   await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("LOCAL ONLY — Later Event");
-  await expect(page.locator("time")).toHaveAttribute("datetime", "2027-01-04");
+  await expect(page.locator(".event-date time")).toHaveAttribute("datetime", "2027-01-04");
   await expect(page.locator(".event-date")).toContainText("Monday, January 4");
   await expect(page.locator(".event-date")).toContainText("8PM – 11PM");
   await expect(page.locator(".event-location").last()).toContainText("Local Test Venue");

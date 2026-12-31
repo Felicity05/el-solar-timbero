@@ -2,6 +2,7 @@
 
 import RegistrationLayout from "@/components/event/RegistrationLayout";
 import { useActionState, useEffect, useRef, type ReactNode } from "react";
+import type { RsvpEvent } from "@/lib/rsvp/rsvp-event";
 import RsvpForm from "./RsvpForm";
 import { type RsvpState } from "@/lib/rsvp/rsvp";
 
@@ -9,15 +10,14 @@ const initialState: RsvpState = { status: "idle" };
 
 type RsvpExperienceProps = {
   submitAction: (previous: RsvpState, data: FormData) => Promise<RsvpState>;
-  disclaimerVersion: string | null;
+  event: RsvpEvent;
   hero: ReactNode;
-  aside: ReactNode;
   success: ReactNode;
   duplicate: ReactNode;
 };
 
 // Server-rendered sections arrive as slots; only submission state needs client JavaScript.
-export default function RsvpExperience({ hero, aside, success, duplicate, disclaimerVersion, submitAction }: RsvpExperienceProps) {
+export default function RsvpExperience({ hero, event, success, duplicate, submitAction }: RsvpExperienceProps) {
   const [state, formAction, pending] = useActionState(submitAction, initialState);
   const container = useRef<HTMLDivElement>(null);
   const errorSummary = useRef<HTMLDivElement>(null);
@@ -38,8 +38,8 @@ export default function RsvpExperience({ hero, aside, success, duplicate, discla
   return (
     <div ref={container}>
       {hero}
-      <RegistrationLayout aside={aside} hasGiftCard={disclaimerVersion !== null}>
-        <RsvpForm disclaimerVersion={disclaimerVersion} state={state} formAction={formAction} pending={pending} errorSummaryRef={errorSummary} />
+      <RegistrationLayout event={event}>
+        <RsvpForm disclaimerVersion={event.disclaimer_version} state={state} formAction={formAction} pending={pending} errorSummaryRef={errorSummary} />
       </RegistrationLayout>
     </div>
   );

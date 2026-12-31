@@ -2,7 +2,7 @@
 
 **Status** — Proposed work on `feature/redesign-v2`. The V2 header, footer, logo links, Instagram link, fonts and shared button treatment are already in place. The checkboxes below track future implementation.
 
-**Goal** — Turn the public event page into a responsive Cuban concert poster with a two-step checkout. Keep existing tickets valid, preserve the RSVP experience and leave the organizer and door tools working as they do today.
+**Goal** — Turn the public event page into a responsive Cuban concert poster with automatic payment preparation. Keep existing tickets valid, preserve the RSVP experience and leave the organizer and door tools working as they do today.
 
 **Start here** — Extract the shared public page wrapper and verify that the current pages look and behave the same. Then build the hero. Introduce the remaining components as each section needs them.
 
@@ -13,10 +13,10 @@ The supplied desktop mockup shows the page in this order.
 1. The completed header contains the circular logo, star, slogan, venue branding and event action.
 2. A parchment hero places the drummer and Cuban flag on the left, the dancer and Havana architecture on the right, and the event poster in the center. The poster includes the wordmark, “Presents”, a curved title on a burgundy banner, teal flourishes, a script tagline, date, venue, ticket action and optional door price.
 3. A gift card strip includes a $15 card icon, benefit summary and “How to use it” link.
-4. A ticket-shaped registration panel has a burgundy border, navy offset shadow and dashed divider. The left panel explains the gift card. The right panel collects attendee information, then displays payment.
+4. Paid checkout places the form on the left and a receipt on the right. On phones, show the compact receipt above the form and gift-card instructions below it.
 5. The completed navy footer closes the page.
 
-**Working interpretation** — The two large ticket illustrations in the mockup represent consecutive states of one panel. Render one registration panel at a time. Keep the gift card information in place as the right side changes. The mockup shows desktop only. On smaller screens, prioritize legible event details, the primary action and a usable single-column form.
+**Checkout behavior** — Prepare payment automatically once attendee details are valid and any required consent is checked. Keep Edit details and Buy Now.
 
 | Decision to confirm | Recommended approach |
 | --- | --- |
@@ -53,10 +53,10 @@ Keep the shared wrapper responsible for background, width, clipping, shadow, pag
 | [Home](../src/app/page.tsx) | Fetches events, resolves the URL, selects states, binds actions and renders the page | Keep discovery and action binding on the server. Extract event rendering and testable state selection. |
 | [EventHero](../src/components/event/EventHero.tsx) | Couples the old Capitol, car, couple and palms to a left-aligned title | Separate decorative artwork from dynamic content. Reuse [existing artwork](../public/artwork/timbero/) and the hero CSS module. |
 | [EventDetails](../src/components/event/EventDetails.tsx) | One label appends PM to a localized time. Some prices round to whole dollars. | Share date, time range and currency formatting across the hero, form and results. |
-| [TicketPurchaseForm](../src/components/tickets/TicketPurchaseForm.tsx) and [RsvpExperience](../src/components/rsvp/RsvpExperience.tsx) | Repeat the form grid and right-hand BrandPanel | Share a registration layout with an optional left panel and responsive stacking. |
+| [TicketPurchaseForm](../src/components/tickets/TicketPurchaseForm.tsx) and [RsvpExperience](../src/components/rsvp/RsvpExperience.tsx) | Shared registration layout | Keep RSVP eligibility and paid benefits distinct. |
 | [Button styles](../src/components/shared/button-styles.ts) | The shared string and individual callers both set font size and padding | Keep the completed outlined treatment. Separate base appearance, variant and size to avoid conflicting utilities. |
 | [Form styles](../src/components/shared/form-styles.ts) | Public, admin and check-in forms consume the same styles | Scope V2 styles to public forms and reuse attendee fields where validation allows. |
-| [TicketPurchaseForm](../src/components/tickets/TicketPurchaseForm.tsx) | Roughly 405 lines combine attendee input, automatic payment preparation, reservation handling and presentation | Extract the two views first. Keep a single owner for checkout state, then introduce explicit submission. |
+| [TicketPurchaseForm](../src/components/tickets/TicketPurchaseForm.tsx) | Automatic payment preparation | Preserve validation, reservation handling and recovery when editing details. |
 | [TicketPayment](../src/components/tickets/TicketPayment.tsx) | Already integrates Stripe and checks sales before confirmation | Preserve the integration. Customize the surrounding UI and Stripe appearance settings. |
 
 ### Proposed component map
@@ -82,9 +82,8 @@ src/
 │   ├── forms/
 │   │   └── AttendeeFields.tsx, FormField.tsx, FormSelect.tsx   new as needed
 │   ├── tickets/
-│   │   ├── TicketPurchaseForm.tsx
-│   │   ├── TicketAttendeeStep.tsx, TicketPaymentStep.tsx      new
-│   │   ├── useTicketCheckout.ts                               new if needed
+│   │   ├── TicketExperience.tsx, TicketPurchaseForm.tsx
+│   │   ├── TicketSummary.tsx, Checkout.module.css
 │   │   ├── TicketPayment.tsx, useTicketPurchase.ts
 │   │   ├── PaymentProcessingOverlay.tsx, ReservationCountdown.tsx
 │   │   └── TicketConfirmation.tsx, TicketResult.tsx, TicketCard.tsx
@@ -178,38 +177,15 @@ Suggested commit — `feat: configure door pricing per event`
 
 **Priority: high. Effort: medium.**
 
-- [ ] Build the bordered ticket container, dashed divider and offset shadow. Let it collapse to one usable column without an aside.
-- [ ] Replace the duplicated form grid. Check remaining uses before retiring `BrandPanel`.
+- [x] Use the responsive Malecón form and receipt layout for free RSVP and paid checkout.
+- [x] Use `RegistrationLayout` for RSVP and paid tickets. Move page-level paid ticket states into `TicketExperience` and retire the unused `BrandPanel`.
 - [ ] Share full name, email, phone and referral fields where practical. Preserve input names, autocomplete, field errors, focus behavior, hidden anti-spam fields and accessible labels.
 - [ ] Keep validation and consent specific to each flow. Separate public control styles from internal forms.
 - [ ] Reuse the shared button treatment for primary, secondary and text-link actions. Keep buttons for actions and links for navigation. Include keyboard focus, disabled, pending and reduced-motion states.
 
 **Exit check** — Both forms remain functional with the current payment behavior. Admin and check-in styles are unchanged.
 
-Suggested commit — `refactor: share public registration layout and attendee fields`
-
-### Phase 5 — Explicit two-step checkout
-
-**Priority: high. Effort: high.** Isolate this behavioral change from the visual refactor.
-
-The current form waits 800 ms after valid input and starts preparing payment automatically. The proposed flow starts only when the attendee selects **Continue to Payment**. This changes when a reservation can begin and when the Stripe element mounts.
-
-1. Collect attendee details and any required promotion acknowledgment.
-2. Validate on Continue, focus the first invalid field and prevent repeated submission while initializing.
-3. Initialize or recover one pending purchase. Display the reservation countdown when applicable.
-4. Show ticket type, price, the Stripe Payment Element and **Buy Now**. Allow Edit details and cancellation.
-5. Recheck sales before confirmation. Handle decline, expiration, sold out, closed sales and retry.
-6. Preserve the processing overlay, payment return flow, polling and redirect to the existing ticket.
-
-- [ ] Extract attendee and payment views while keeping entered values available across steps. Avoid nested forms and accidental duplicate Stripe mounts.
-- [ ] Replace the automatic initialization effect with explicit form submission. Ensure editing does not silently restart a reservation or create a second payment.
-- [ ] Keep initialization, edit, retry, expiry and cancellation transitions together. Extract `useTicketCheckout` only if it clarifies ownership. Keep status polling in `useTicketPurchase`.
-- [ ] Keep card details inside Stripe’s element. Retain payment credentials, recovery logic and existing server-side checks.
-- [ ] Update [checkout tests](../tests/browser/ticket.spec.ts) in the same milestone. Verify zero initialization before Continue, one initialization on valid submission, one payment element, and recovery after editing or retrying.
-
-**Exit check** — Complete a sandbox purchase, recover a pending purchase, test decline, edit, expiry, cancellation and duplicate submission. Verify one successful order produces one valid admission ticket.
-
-Suggested commit — `feat: introduce two-step ticket checkout and payment styling`
+Suggested commit — `refactor: refine registration layouts and share attendee fields`
 
 ### Phase 6 — Remaining states
 

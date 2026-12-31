@@ -1,0 +1,489 @@
+.checkout {
+  --rule: 1px dashed #a97436;
+  --paper: #ffebbf;
+  --serif: var(--font-orelega-one), Georgia, serif;
+  --heading: var(--font-barlow-condensed), sans-serif;
+  color: var(--color-navy);
+  position: relative;
+  isolation: isolate;
+  padding: clamp(48px, 5vw, 68px) 5%;
+  font:
+    500 17px/1.35 var(--font-barlow-semi-condensed),
+    sans-serif;
+}
+.checkout::before,
+.checkout::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 25%;
+  aspect-ratio: 2048 / 768;
+  z-index: -1;
+  background: url("/artwork/timbero/palm-fronds.png") right top / contain no-repeat;
+  opacity: 0.08;
+}
+.checkout::before {
+  left: 0;
+}
+.checkout::after {
+  right: 0;
+  transform: scaleX(-1);
+}
+.grid {
+  max-width: 1080px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 554fr) minmax(0, 436fr);
+  column-gap: 8.33%;
+  grid-template-areas: "title receipt" "details receipt";
+  grid-template-rows: auto 1fr;
+}
+/* Anchor the waterfront to the checkout, behind both columns. */
+.grid::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: min(38.15vw, 55%);
+  background: url("/artwork/parchment-havana-background-malecon-day.png") center bottom / cover no-repeat;
+  mask-image: linear-gradient(transparent, #0004 70%, #0009);
+  mix-blend-mode: multiply;
+  z-index: -1;
+  pointer-events: none;
+}
+.title {
+  grid-area: title;
+  color: var(--color-dark-primary);
+  font:
+    normal clamp(38px, 4.5vw, 58px)/1.2 var(--font-fineday),
+    cursive;
+}
+.title::after {
+  content: "";
+  display: inline-block;
+  width: 0.7em;
+  height: 0.7em;
+  margin-left: 0.5em;
+  background: currentColor;
+  mask: url("/artwork/timbero/right-emphasis.png") center/contain no-repeat;
+}
+.details {
+  grid-area: details;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.steps {
+  display: flex;
+  align-items: center;
+  color: var(--color-dark-primary);
+  font: 700 clamp(16px, 1.45vw, 20px)/1 var(--heading);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin: 24px 0 20px;
+  max-width: 440px;
+}
+.steps li {
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+}
+.steps li + li {
+  flex: 1;
+}
+.steps li + li::before {
+  content: "";
+  flex: 1;
+  border-top: 1px dashed var(--color-dark-primary);
+  margin-inline: 1em 0.5em;
+}
+.steps span {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--color-dark-primary);
+  border-radius: 50%;
+  width: 1.55em;
+  height: 1.55em;
+}
+.steps [aria-current] {
+  color: var(--color-navy);
+}
+.steps [aria-current] span {
+  background: var(--color-dark-primary);
+  color: var(--color-light-yellow);
+}
+.fields fieldset {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  min-width: 0;
+  margin: 24px 0;
+}
+.field:first-of-type,
+.field:has(select),
+.consent {
+  grid-column: 1/-1;
+}
+.field {
+  font-weight: 600;
+  color: var(--color-navy);
+}
+.control {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 46px;
+  margin-top: 5px;
+  padding: 0 12px;
+  font:
+    normal 16px/1.2 var(--font-barlow-semi-condensed),
+    sans-serif;
+  background: var(--color-light-gold);
+  border: 2px solid var(--color-navy);
+  border-radius: 6px;
+  color: var(--color-navy);
+  color-scheme: light;
+}
+.control:focus-visible,
+.buy:focus-visible {
+  outline: 2px solid var(--color-dark-primary);
+  outline-offset: 0;
+}
+.control[aria-invalid="true"] {
+  border-color: var(--color-primary);
+}
+.consent {
+  font-size: 16px;
+}
+.details [role="alert"] {
+  color: var(--color-primary);
+}
+.details > p:has([role="timer"]) {
+  color: var(--color-dark-primary);
+  margin: 0;
+  padding: 0 0 12px;
+}
+.secure {
+  padding-top: 25px;
+  text-align: center;
+  font-size: 15px;
+}
+.secure svg {
+  display: inline;
+  vertical-align: -0.12em;
+  color: var(--color-dark-primary);
+}
+.payHeader {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+  font-size: 21px;
+  font-weight: 600;
+}
+.payHeader svg,
+.payHeader button {
+  color: var(--color-dark-primary);
+}
+.payHeader button {
+  margin-left: auto;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  font-size: 16px;
+  cursor: pointer;
+}
+.buy {
+  display: flex;
+  align-items: center;
+  background: var(--color-dark-primary);
+  color: var(--color-light-yellow);
+  width: 100%;
+  min-height: 56px;
+  border: 6px double var(--color-light-yellow);
+  border-radius: 5px;
+  font: normal 24px var(--serif);
+  justify-content: center;
+  margin-top: 15px;
+  cursor: pointer;
+}
+.buy:has(span) {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+}
+.buy:has(span)::before {
+  content: "";
+}
+.buy span {
+  justify-self: end;
+  padding-inline: clamp(8px, 2vw, 22px);
+  border-left: 1px dashed currentColor;
+}
+.buy:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+.buy:enabled:hover {
+  background: var(--color-primary);
+}
+.summaryColumn {
+  grid-area: receipt;
+  align-self: start;
+}
+.receipt {
+  position: relative;
+  filter: drop-shadow(0 6px 9px #00172166);
+  color: var(--color-navy);
+}
+.stub,
+.benefits {
+  background: var(--paper);
+  padding: 0 7%;
+  font-weight: 600;
+}
+.brand {
+  text-align: center;
+  padding: 16px 4% 20px;
+  margin-inline: -8.14%;
+  background:
+    linear-gradient(#ffebbf33 84%, var(--paper) 100%),
+    linear-gradient(to right, var(--paper) 20%, #ffebbfbb 68%, transparent 85%),
+    url("/artwork/homepage-havana-scene-v2.png") right top/auto 100% no-repeat var(--paper);
+}
+.brand img {
+  width: 64%;
+  margin: 0 auto 9px;
+}
+.brand h3 {
+  font: normal clamp(24px, 2.65vw, 34px)/1.05 var(--serif);
+  overflow-wrap: anywhere;
+}
+.brand p {
+  margin-top: 6px;
+  text-transform: uppercase;
+  color: var(--color-primary);
+  font: 700 17px/1.2 var(--heading);
+  letter-spacing: 0.04em;
+}
+.items {
+  border-block: var(--rule);
+  padding: 14px 0;
+}
+.items p,
+.total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.items p + p {
+  margin-top: 10px;
+}
+.items b {
+  color: var(--color-primary);
+}
+.items strong {
+  font: normal 21px var(--serif);
+}
+.total {
+  color: var(--color-dark-primary);
+  font: normal 31px var(--serif);
+  padding: 14px 0;
+}
+.total strong {
+  font-weight: 400;
+}
+.stub {
+  mask: radial-gradient(circle at 0 100%, transparent 10px, black 11px), radial-gradient(circle at 100% 100%, transparent 10px, black 11px);
+  mask-composite: intersect;
+}
+.benefits {
+  padding-bottom: 48px;
+  scroll-margin-top: 24px;
+  mask:
+    radial-gradient(circle at 0 0, transparent 10px, black 11px),
+    radial-gradient(circle at 100% 0, transparent 10px, black 11px),
+    linear-gradient(black, black) top/100% calc(100% - 9px) no-repeat;
+  mask-composite: intersect;
+}
+.receipt:has(.benefits)::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 10px;
+  background: conic-gradient(from -45deg at bottom, var(--paper) 90deg, transparent 0) 0 0/20px 100% round no-repeat;
+}
+.gift {
+  display: flex;
+  gap: 6%;
+  align-items: center;
+  border-top: var(--rule);
+  padding-top: 24px;
+  margin-bottom: 26px;
+}
+.gift img {
+  width: 40%;
+  transform: rotate(-4deg);
+  filter: drop-shadow(0 3px 4px #00172144);
+}
+.gift h3 {
+  display: none;
+}
+.benefits p {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 14px;
+}
+.benefits svg {
+  flex: none;
+  font-size: 20px;
+  color: var(--color-primary);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fields,
+  .payment {
+    animation: reveal 0.3s ease-out;
+  }
+  @keyframes reveal {
+    from {
+      opacity: 0;
+      transform: translateY(5px);
+    }
+  }
+}
+@media (max-width: 1000px) {
+  .checkout {
+    padding-inline: 3%;
+    font-size: 16px;
+  }
+  .grid {
+    column-gap: 4%;
+  }
+  .steps {
+    letter-spacing: 0;
+  }
+  .fields fieldset {
+    gap: 14px;
+  }
+}
+@media (max-width: 640px) {
+  .checkout {
+    padding: 30px 6% 36px;
+  }
+  .checkout::before {
+    display: none;
+  }
+  .grid {
+    grid-template-columns: 100%;
+    grid-template-areas: "title" "stub" "note" "details" "benefits";
+  }
+  .summaryColumn > p {
+    grid-area: note;
+  }
+  .summaryColumn,
+  .receipt {
+    display: contents;
+  }
+  .title {
+    font-size: clamp(30px, 9.5vw, 44px);
+    margin-bottom: 18px;
+  }
+  .stub {
+    grid-area: stub;
+    padding: 0 5%;
+    font-size: 15px;
+    mask: radial-gradient(circle at 0 50%, transparent 7px, black 8px), radial-gradient(circle at 100% 50%, transparent 7px, black 8px);
+    mask-composite: intersect;
+  }
+  .brand {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: space-between;
+    align-items: center;
+    margin: 0;
+    text-align: left;
+    background: none;
+    padding: 14px 0;
+    gap: 5px;
+  }
+  .brand img {
+    width: 36%;
+    margin: 0;
+  }
+  .brand h3 {
+    font-size: clamp(19px, 5.5vw, 24px);
+  }
+  .brand p {
+    font-size: 13px;
+    margin-top: 3px;
+    letter-spacing: 0;
+  }
+  .items {
+    padding: 10px 0 14px;
+    border-bottom: 0;
+  }
+  .items strong {
+    font-size: 18px;
+  }
+  .items p + p {
+    margin-top: 6px;
+  }
+  .total,
+  .receipt:has(.benefits)::after {
+    display: none;
+  }
+  .benefits {
+    grid-area: benefits;
+    mask: none;
+    background: none;
+    color: var(--color-navy);
+    padding: 0;
+    margin-top: 26px;
+  }
+  .benefits::before {
+    content: "★";
+    display: block;
+    text-align: center;
+    background:
+      linear-gradient(#a97436, #a97436) left center/45% 1px no-repeat,
+      linear-gradient(#a97436, #a97436) right center/45% 1px no-repeat;
+    color: var(--color-dark-primary);
+  }
+  .benefits svg {
+    color: var(--color-dark-primary);
+  }
+  .gift {
+    border: none;
+  }
+  .gift h3 {
+    display: block;
+    font: normal 20px/1 var(--serif);
+    color: var(--color-dark-primary);
+    margin-bottom: 5px;
+  }
+  .steps {
+    justify-content: space-between;
+    font-size: clamp(15px, 4.5vw, 19px);
+    margin-bottom: 16px;
+  }
+  .fields > p {
+    text-align: center;
+    font-size: 14px;
+  }
+  .fields fieldset {
+    grid-template-columns: 100%;
+    margin-top: 18px;
+  }
+  .control {
+    height: 44px;
+  }
+  .consent,
+  .secure {
+    font-size: 14px;
+  }
+  .buy {
+    min-height: 50px;
+    font-size: 21px;
+  }
+}

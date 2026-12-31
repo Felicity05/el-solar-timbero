@@ -11,7 +11,7 @@ const mockStripeJs = `window.Stripe=function() {
      on(event,cb){listeners[event]=cb;},off(){},update(){},destroy(){frame?.remove();},
      mount(node){frame=document.createElement('iframe');frame.title='Stripe payment fields (test double)';frame.srcdoc='<p>Secure payment fields — test double</p>';node.appendChild(frame);setTimeout(()=>listeners.ready?.(),50);}
  };},update(){},submit:async()=>({})};},
- confirmPayment:async()=>{window.__confirmCalls=(window.__confirmCalls||0)+1;if(window.__holdPayment)await new Promise(resolve=>window.__finishPayment=resolve);return window.__decline?{error:{message:'Your card was declined.'}}:{paymentIntent:{status:'succeeded'}};}
+ confirmPayment:async({confirmParams})=>{window.__billingName=confirmParams.payment_method_data.billing_details.name;window.__confirmCalls=(window.__confirmCalls||0)+1;if(window.__holdPayment)await new Promise(resolve=>window.__finishPayment=resolve);return window.__decline?{error:{message:'Your card was declined.'}}:{paymentIntent:{status:'succeeded'}};}
 };};`;
 test.beforeEach(async ({ request, page }) => {
   await request.post("http://127.0.0.1:54329/reset");
@@ -29,13 +29,14 @@ test("ticket CTA stays on page; styled $10 form initializes once and embeds Paym
   await expect(page.getByRole("button", { name: /^Get My Ticket \$10$/ })).toBeVisible();
   await page.getByRole("button", { name: /^Get My Ticket \$10$/ }).click();
   await expect(page.locator("#ticket-name")).toBeFocused();
+  await expect(page.locator("#event-title")).toHaveCount(1);
   expect(page.url()).toContain("/?event=browser-ticket-event");
   await expect(page.locator("#ticket-purchase")).toContainText("General Admission");
   await expect(page.locator("#ticket-purchase")).toContainText("$10");
   await expect(page.locator("input[name=quantity],select[name=quantity]")).toHaveCount(0);
-  await page.getByLabel("Name", { exact: true }).fill("Test Buyer");
+  await page.getByLabel("Full name", { exact: true }).fill("Test Buyer");
   await page.getByLabel("Phone number", { exact: true }).fill("2015550123");
-  await page.getByLabel("Email", { exact: true }).fill("buyer@example.com");
+  await page.getByLabel("Email address", { exact: true }).fill("buyer@example.com");
   expect((await (await request.get("http://127.0.0.1:54329/ticket-state")).json()).orders).toHaveLength(0);
   await page
     .locator("#ticket-purchase form")
@@ -56,7 +57,7 @@ test("ticket CTA stays on page; styled $10 form initializes once and embeds Paym
   await page.getByLabel("How did you hear about us?").selectOption("Instagram");
   await expect(page.getByRole("button", { name: "Buy Now", exact: true })).toBeEnabled();
   await expect(page.locator("#ticket-purchase iframe")).toHaveCount(1);
-  await expect(page.locator("#ticket-name")).toBeEnabled();
+  await expect(page.locator("#ticket-name")).toBeHidden();
   await captureState(page, info, "ticket-payment-ready");
   await page.waitForTimeout(1200);
   const state = await (await request.get("http://127.0.0.1:54329/ticket-state")).json();
@@ -66,6 +67,7 @@ test("ticket CTA stays on page; styled $10 form initializes once and embeds Paym
   expect(state.intents[0].currency).toBe("usd");
   expect(state.intents[0].payment_method_types).toEqual(["card"]);
   expect(await page.evaluate(() => (window as unknown as { __paymentOptions: unknown }).__paymentOptions)).toEqual({
+    fields: { billingDetails: { name: "never" } },
     wallets: { applePay: "never", googlePay: "never", link: "never" },
     layout: { type: "accordion", defaultCollapsed: false },
   });
@@ -75,12 +77,13 @@ test("ticket CTA stays on page; styled $10 form initializes once and embeds Paym
   await page.getByRole("button", { name: "Buy Now", exact: true }).click();
   await expect(page.getByRole("dialog", { name: "Processing payment", exact: true })).toBeVisible();
   await expect(page.locator("[data-payment-page]")).toHaveAttribute("inert", "");
-  await expect(page.locator('[aria-current="step"]')).toContainText("Processing payment…");
+  await expect(page.locator('[role="dialog"] [aria-current="step"]')).toContainText("Processing payment…");
+  await expect.poll(() => page.evaluate(() => (window as unknown as { __billingName: string }).__billingName)).toBe("Test Buyer");
   await captureState(page, info, "ticket-processing-overlay");
   await page.evaluate(() => {
     (window as unknown as { __finishPayment: () => void }).__finishPayment();
   });
-  await expect(page.locator('[aria-current="step"]')).toContainText("Preparing your ticket…");
+  await expect(page.locator('[role="dialog"] [aria-current="step"]')).toContainText("Preparing your ticket…");
   await expect(page.getByRole("img", { name: "Ticket QR code", exact: true })).toHaveCount(0);
   await captureState(page, info, "ticket-payment-received");
   let releaseNavigation: () => void = () => {};
@@ -116,7 +119,7 @@ test("ticket CTA stays on page; styled $10 form initializes once and embeds Paym
     .toBe(true);
   const emailState = await (await request.get("http://127.0.0.1:54329/ticket-state")).json();
   expect(emailState.orders[0].email_claim_count).toBe(1);
-  await expect(page.locator('[aria-current="step"]')).toContainText("Ticket ready");
+  await expect(page.locator('[role="dialog"] [aria-current="step"]')).toContainText("Ticket ready");
   await captureState(page, info, "ticket-ready-overlay");
   releaseNavigation();
   await expect(page.getByRole("heading", { name: "You're in!", exact: true })).toBeVisible();
@@ -175,7 +178,7 @@ test("Stripe decline leaves payment retryable without creating a ticket", async 
   await expect(page.getByRole("dialog")).toHaveCount(0);
   const state = await (await request.get("http://127.0.0.1:54329/ticket-state")).json();
   expect(state.orders.filter((order: { ticket_code?: string }) => order.ticket_code)).toHaveLength(0);
-  // Stripe owns payment-field errors; the application adds no duplicate error panel.
+  await expect(page.getByRole("alert").filter({ hasText: "Your card was declined." })).toBeVisible();
   await expect(page.getByRole("button", { name: "Buy Now", exact: true })).toBeEnabled();
   await expect(page.locator("#ticket-purchase iframe")).toHaveCount(1);
   await expect(page.getByRole("img", { name: "Ticket QR code", exact: true })).toHaveCount(0);
@@ -190,9 +193,9 @@ test("RSVP event keeps RSVP form and never shows payment controls", async ({ pag
 });
 
 async function fillTicket(page: Page) {
-  await page.getByLabel("Name", { exact: true }).fill("Test Buyer");
+  await page.getByLabel("Full name", { exact: true }).fill("Test Buyer");
   await page.getByLabel("Phone number", { exact: true }).fill("2015550123");
-  await page.getByLabel("Email", { exact: true }).fill("buyer@example.com");
+  await page.getByLabel("Email address", { exact: true }).fill("buyer@example.com");
   await page.getByLabel("How did you hear about us?").selectOption("Instagram");
 }
 
@@ -220,8 +223,8 @@ for (const scenario of [
 
 test("ticket validation and secure payment preparation", async ({ page, request }, info) => {
   await page.goto("/?event=browser-ticket-event");
-  await page.getByLabel("Name", { exact: true }).fill("X");
-  await page.getByLabel("Email", { exact: true }).focus();
+  await page.getByLabel("Full name", { exact: true }).fill("X");
+  await page.getByLabel("Email address", { exact: true }).focus();
   await expect(page.locator("#ticket-name")).toHaveAttribute("aria-invalid", "true");
   await captureState(page, info, "ticket-validation");
   await request.post("http://127.0.0.1:54329/fixture", { data: { ticketDelay: 3000 } });
@@ -251,6 +254,7 @@ test("already purchased without browser credential shows event details but no ti
   await page.goto("/?event=browser-ticket-event");
   await fillTicket(page);
   await expect(page.getByRole("heading", { name: "You already have a ticket!", exact: true })).toBeVisible();
+  await expect(page.locator("#event-title, #ticket-purchase, #gift-card-instructions, #gift-card-offer")).toHaveCount(0);
   await expect(page.getByText(/use your saved ticket link or contact @el_solar_timbero/)).toBeVisible();
   await expect(page.locator('a[href="#ticket-purchase"]')).toBeHidden();
   await expect(page.locator(".event-date")).toHaveCount(1);
@@ -297,16 +301,18 @@ test("sales closing after payment fields load is checked again before Stripe con
   await request.post("http://127.0.0.1:54329/fixture", { data: { salesClosed: true, posterDetails: { door_price_cents: 1500 } } });
   await page.getByRole("button", { name: "Buy Now", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Online sales are now closed.", exact: true })).toBeVisible();
+  await expect(page.locator("#event-title, #ticket-purchase, #gift-card-instructions, #gift-card-offer")).toHaveCount(0);
   await expect(page.getByText(/\$15 at the door via Venmo, Zelle or Cash/)).toBeVisible();
   expect(await page.evaluate(() => (window as unknown as { __confirmCalls?: number }).__confirmCalls ?? 0)).toBe(0);
   await expect(page.locator("form")).toHaveCount(0);
 });
 
-test("Midnight gift card precedes the form on phones and sits to its left on larger screens", async ({ page, request }, info) => {
+test("Midnight gift card follows mobile fields and sits in the desktop order summary", async ({ page, request }, info) => {
   await request.post("http://127.0.0.1:54329/fixture", { data: { ticketPromotion: true, posterDetails: { door_price_cents: 1500 } } });
   await page.goto("/?event=browser-ticket-event");
+  await expect(page.locator("#ticket-purchase")).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   const panel = page.locator("#gift-card-instructions");
-  await expect(panel.locator("h2 img")).toHaveCount(2);
+
   const card = panel.locator('img[src*="Midnight-Havana"]');
   await expect(card).toBeVisible();
   await card.evaluate((image: HTMLImageElement) => image.decode());
@@ -330,15 +336,40 @@ test("Midnight gift card precedes the form on phones and sits to its left on lar
       await expect(page.getByRole("region", { name: "Guantanamera Gift Card Included" })).toBeInViewport({ ratio: 1 });
       await expect(page.getByText("$15 at the door via Venmo, Zelle or Cash", { exact: true })).toBeInViewport({ ratio: 1 });
     }
+    const contrast = await panel
+      .locator("p")
+      .first()
+      .evaluate((el) => {
+        const luminance = (color: string) => {
+          const [r, g, b] = color
+            .match(/\d+/g)!
+            .map(Number)
+            .map((channel) => channel / 255)
+            .map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+          return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        };
+        const foreground = luminance(getComputedStyle(el).color);
+        let surface = el.parentElement!;
+        while (surface.parentElement && getComputedStyle(surface).backgroundColor === "rgba(0, 0, 0, 0)") surface = surface.parentElement;
+        const background = luminance(getComputedStyle(surface).backgroundColor);
+        return (Math.max(foreground, background) + 0.05) / (Math.min(foreground, background) + 0.05);
+      });
+    expect(contrast).toBeGreaterThanOrEqual(4.5);
     const gift = await panel.evaluate((el) => el.getBoundingClientRect().toJSON());
-    const form = await page.locator("#ticket-purchase").evaluate((el) => el.getBoundingClientRect().toJSON());
-    expect(gift.left).toBeGreaterThanOrEqual(0);
-    expect(form.right).toBeLessThanOrEqual(width);
+    const summary = await page.getByRole("region", { name: "Order summary" }).evaluate((el) => el.getBoundingClientRect().toJSON());
+    const form = await page.locator("#ticket-purchase form").evaluate((el) => el.getBoundingClientRect().toJSON());
+    const controls = page.locator("#ticket-purchase fieldset input:not([type=hidden],[type=checkbox]), #ticket-purchase select");
+    expect(await controls.evaluateAll((nodes) => nodes.map((n) => n.id))).toEqual(["ticket-name", "ticket-phone", "ticket-email", "ticket-referral"]);
+    for (const control of await controls.all()) await expect(control).toHaveCSS("height", width <= 640 ? "44px" : "46px");
+    expect(await controls.last().evaluate((el) => el.getBoundingClientRect().width)).toBeCloseTo(form.width);
+    expect(await page.locator("#ticket-purchase").evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+    expect(summary.right).toBeLessThanOrEqual(width);
     if (width <= 640) {
-      expect(gift.bottom).toBeLessThanOrEqual(form.top);
+      expect(summary.bottom).toBeLessThanOrEqual(form.top);
+      expect(gift.top).toBeGreaterThanOrEqual(form.bottom);
     } else {
-      expect(gift.right).toBeLessThanOrEqual(form.left);
-      expect(gift.top).toBeCloseTo(form.top);
+      expect(summary.left).toBeGreaterThanOrEqual(form.right);
+      expect(gift.left).toBeCloseTo(summary.left);
     }
   }
 });
@@ -353,15 +384,14 @@ test("ticket gift-card offer requires acknowledgment before creating an order or
   await link.press("Enter");
   const panel = page.getByRole("complementary", { name: "Included with your ticket" });
   await expect(panel).toBeFocused();
-  await expect(panel.getByRole("heading", { name: "At the restaurant" })).toBeInViewport();
-  await expect(panel.getByText("Show the ticket QR code from your confirmation email.")).toBeInViewport({ ratio: 1 });
-  await expect(panel.getByText(/Show your server the Guantanamera gift card QR code sent via SMS/)).toBeInViewport({ ratio: 1 });
+  await expect(panel.getByText("At the door, show the ticket QR code from your email.")).toBeInViewport({ ratio: 1 });
+  await expect(panel.getByText(/To your server, show the gift card QR code from your text/)).toBeInViewport({ ratio: 1 });
   await fillTicket(page);
   const checkbox = page.getByRole("checkbox");
   await expect(checkbox).toHaveCount(1);
   await expect(page.getByText(/my ticket purchase includes a \$15 Guantanamera gift card/)).toBeVisible();
-  await page.getByLabel("Name", { exact: true }).focus();
-  await page.getByLabel("Email", { exact: true }).focus();
+  await page.getByLabel("Full name", { exact: true }).focus();
+  await page.getByLabel("Email address", { exact: true }).focus();
   await expect(page.locator("#ticket-gift-card-error")).toContainText("acknowledge");
   let state = await (await request.get("http://127.0.0.1:54329/ticket-state")).json();
   expect(state.orders).toHaveLength(0);
@@ -382,11 +412,15 @@ test("attendee details remain editable after card loads and reuse the same pendi
   await fillTicket(page);
   await expect(page.getByRole("button", { name: "Buy Now", exact: true })).toBeEnabled();
   const before = await (await request.get("http://127.0.0.1:54329/ticket-state")).json();
-  await expect(page.getByLabel("Name", { exact: true })).toBeEnabled();
+  await page.getByRole("button", { name: "Edit details" }).click();
+  await page.getByRole("button", { name: "Return to payment" }).click();
+  await expect(page.getByRole("button", { name: "Buy Now", exact: true })).toBeEnabled();
+  await page.getByRole("button", { name: "Edit details" }).click();
+  await expect(page.getByLabel("Full name", { exact: true })).toBeEnabled();
   await expect(page.getByLabel("Phone number", { exact: true })).toBeEnabled();
-  await expect(page.getByLabel("Email", { exact: true })).toBeEnabled();
-  await page.getByLabel("Name", { exact: true }).fill("Updated Buyer");
-  await page.getByLabel("Email", { exact: true }).fill("updated@example.com");
+  await expect(page.getByLabel("Email address", { exact: true })).toBeEnabled();
+  await page.getByLabel("Full name", { exact: true }).fill("Updated Buyer");
+  await page.getByLabel("Email address", { exact: true }).fill("updated@example.com");
   await page.getByLabel("How did you hear about us?").selectOption("Other");
   await expect(page.getByRole("button", { name: "Buy Now", exact: true })).toBeEnabled();
   await expect
@@ -402,11 +436,13 @@ test("attendee details remain editable after card loads and reuse the same pendi
   expect(after.intents[0].id).toBe(before.intents[0].id);
   expect(after.orders[0].submitted_name).toBe("Updated Buyer");
   expect(after.orders[0].referral_source).toBe("Other");
-  await page.getByLabel("Email", { exact: true }).fill("invalid");
+  await page.getByRole("button", { name: "Edit details" }).click();
+  await page.getByLabel("Email address", { exact: true }).fill("invalid");
   await expect(page.getByRole("button", { name: "Buy Now", exact: true })).toHaveCount(0);
-  await page.getByLabel("Email", { exact: true }).fill("updated@example.com");
+  await page.getByLabel("Email address", { exact: true }).fill("updated@example.com");
   await expect(page.getByRole("button", { name: "Buy Now", exact: true })).toBeEnabled();
   // A changed phone identifies a different attendee; never retain the old card session.
+  await page.getByRole("button", { name: "Edit details" }).click();
   await page.getByLabel("Phone number", { exact: true }).fill("2015550124");
   await expect(page.getByRole("button", { name: "Buy Now", exact: true })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Buy Now", exact: true })).toBeEnabled();
@@ -422,7 +458,7 @@ for (const url of ["/", "/?event=cuban-night-social-2026-11-09"]) {
     await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("LOCAL ONLY — November 9 Event");
     await expect(page.getByText("No events are currently open.")).toHaveCount(0);
     await page.getByRole("button", { name: /^Get My Ticket \$10$/ }).click();
-    await expect(page.getByLabel("Name", { exact: true })).toBeVisible();
+    await expect(page.getByLabel("Full name", { exact: true })).toBeVisible();
     await expect(page.getByText("General Admission", { exact: false })).toBeVisible();
     await expect(page.getByText("$10", { exact: true }).first()).toBeVisible();
     await expect(page.getByRole("checkbox")).toHaveCount(1);
@@ -458,7 +494,7 @@ test("sold out event stays visible with no purchase form or promise of door admi
   await expect(page.locator('header a[href^="#"]')).toHaveCount(0);
   await expect(page.getByRole("button", { name: /^(Get My Ticket|Reserve My Spot)/ })).toHaveCount(0);
   await expect(page.getByRole("heading", { name: /Tickets are sold out/i })).toBeVisible();
-  await expect(page.getByLabel("Name", { exact: true })).toHaveCount(0);
+  await expect(page.getByLabel("Full name", { exact: true })).toHaveCount(0);
   await expect(page.getByText(/pay at the door|at the door via/i)).toHaveCount(0);
 });
 
@@ -478,7 +514,7 @@ test("countdown expiry preserves attendee details, resets card fields on retry a
   await page.goto("/?event=browser-ticket-event");
   await fillTicket(page);
   await expect(page.getByRole("button", { name: "Buy Now", exact: true })).toBeEnabled();
-  const attendee = await page.getByLabel("Name", { exact: true }).inputValue();
+  const attendee = await page.getByLabel("Full name", { exact: true }).inputValue();
   await expect(page.getByRole("timer", { name: "Checkout time remaining" })).toHaveText(/^[45]:[0-5][0-9]$/);
   await page.clock.install();
   await page.clock.fastForward(301000);
@@ -487,7 +523,7 @@ test("countdown expiry preserves attendee details, resets card fields on retry a
   await page.clock.setSystemTime(new Date());
   await page.getByRole("button", { name: "Try again", exact: true }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
-  await expect(page.getByLabel("Name", { exact: true })).toHaveValue(attendee);
+  await expect(page.getByLabel("Full name", { exact: true })).toHaveValue(attendee);
   await expect(page.getByRole("button", { name: "Buy Now", exact: true })).toBeEnabled();
   // Exercise server-side expiry for subsequent attempts without advancing the
   // browser clock ahead of the fixture server a second time.
@@ -497,9 +533,9 @@ test("countdown expiry preserves attendee details, resets card fields on retry a
   await page.getByRole("button", { name: "Cancel", exact: true }).click();
   await expect(page.getByRole("button", { name: "Buy Now", exact: true })).toHaveCount(0);
   await expect(page.getByRole("dialog", { name: "Timer expired" })).toHaveCount(0);
-  await expect(page.getByLabel("Name", { exact: true })).toHaveValue("");
+  await expect(page.getByLabel("Full name", { exact: true })).toHaveValue("");
   await expect(page.getByLabel("Phone number", { exact: true })).toHaveValue("");
-  await expect(page.getByLabel("Email", { exact: true })).toHaveValue("");
+  await expect(page.getByLabel("Email address", { exact: true })).toHaveValue("");
   const state = await (await request.get("http://127.0.0.1:54329/ticket-state")).json();
   expect(state.intents.every((pi: { status: string }) => pi.status === "canceled")).toBe(true);
   await request.post("http://127.0.0.1:54329/fixture", { data: { reservationExpired: false } });
@@ -510,5 +546,5 @@ test("countdown expiry preserves attendee details, resets card fields on retry a
   await expect(page.getByRole("dialog", { name: "Timer expired" })).toBeVisible();
   await page.getByRole("button", { name: "Close popup", exact: true }).click();
   await expect(page.getByRole("dialog", { name: "Timer expired" })).toHaveCount(0);
-  await expect(page.getByLabel("Name", { exact: true })).toHaveValue("");
+  await expect(page.getByLabel("Full name", { exact: true })).toHaveValue("");
 });

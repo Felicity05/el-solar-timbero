@@ -2,9 +2,13 @@ import { useRef, useState } from "react";
 import type { PaymentStage } from "@/components/tickets/PaymentProcessingOverlay";
 import { PaymentElement, useElements, useStripe } from "@stripe/react-stripe-js";
 
-const buttonClass = "print-brush mt-6.5 mx-auto flex min-h-15 w-[60%] cursor-pointer items-center justify-center px-6 py-3 font-heading text-[30px] text-surface disabled:opacity-60";
+import styles from "./Checkout.module.css";
+import { BsCreditCard } from "react-icons/bs";
 
 type PaymentProps = {
+  name: string;
+  price: string;
+  onEdit: () => void;
   slug: string;
   returnUrl: string;
   onPaid: (received: boolean) => void;
@@ -15,7 +19,7 @@ type PaymentProps = {
   onSoldOut: () => void;
 };
 
-export function TicketPayment({ slug, returnUrl, onPaid, onProcessing, checkSales, onClosed, onExpired, onSoldOut }: PaymentProps) {
+export function TicketPayment({ name, price, onEdit, slug, returnUrl, onPaid, onProcessing, checkSales, onClosed, onExpired, onSoldOut }: PaymentProps) {
   const stripe = useStripe();
   const elements = useElements();
   const [busy, setBusy] = useState(false);
@@ -24,6 +28,7 @@ export function TicketPayment({ slug, returnUrl, onPaid, onProcessing, checkSale
   const inFlight = useRef(false);
   return (
     <form
+      className={styles.payment}
       onSubmit={async (event) => {
         event.preventDefault();
         if (!stripe || !elements || inFlight.current) return;
@@ -58,6 +63,7 @@ export function TicketPayment({ slug, returnUrl, onPaid, onProcessing, checkSale
           const result = await stripe.confirmPayment({
             elements,
             confirmParams: {
+              payment_method_data: { billing_details: { name } },
               return_url: `${returnUrl}?event=${encodeURIComponent(slug)}`,
             },
             redirect: "if_required",
@@ -76,16 +82,31 @@ export function TicketPayment({ slug, returnUrl, onPaid, onProcessing, checkSale
         }
       }}
     >
+      <div className={styles.payHeader}>
+        <BsCreditCard aria-hidden="true" />
+        Pay by card{" "}
+        <button type="button" disabled={busy} onClick={onEdit}>
+          <span>←</span> Edit details
+        </button>
+      </div>
       <PaymentElement
         options={{
+          fields: { billingDetails: { name: "never" } },
           wallets: { applePay: "never", googlePay: "never", link: "never" },
           layout: { type: "accordion", defaultCollapsed: false },
         }}
         onReady={() => setLoaded(true)}
         onLoadError={() => setError("Payment fields couldn’t load. Please refresh and try again.")}
       />
-      <button className={buttonClass} type="submit" disabled={!stripe || !loaded || busy}>
-        {busy ? "Confirming your payment…" : "Buy Now"}
+      {error && <p role="alert">{error}</p>}
+      <button className={styles.buy} type="submit" disabled={!stripe || !loaded || busy}>
+        {busy ? (
+          "Confirming your payment…"
+        ) : (
+          <>
+            Buy Now<span aria-hidden="true">{price}</span>
+          </>
+        )}
       </button>
     </form>
   );

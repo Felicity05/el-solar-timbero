@@ -45,8 +45,8 @@ test("closed sales take priority over sold out for the selected ticketed event",
   assert.deepEqual(getEventState([first, closed], closed.slug), { kind: "closed", event: closed });
 });
 
-test("both registration forms use the event slug as their React key", () => {
+test("both registration experiences use the event slug as their React key", () => {
   const source = readFileSync(new URL("../src/components/event/EventExperience.tsx", import.meta.url), "utf8");
-  assert.match(source, /<TicketPurchaseForm\b[^>]*\bkey=\{event\.slug}/);
+  assert.match(source, /<TicketExperience\b[^>]*\bkey=\{event\.slug}/);
   assert.match(source, /<RsvpExperience\b[^>]*\bkey=\{event\.slug}/);
 });
