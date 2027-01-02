@@ -81,7 +81,7 @@ for (const mode of ["rsvp", "ticketed"] as const) {
               logo(region)
                 .getByRole("img")
                 .evaluate((image) => image.clientWidth);
-            expect(await imageWidth(footer)).toBe(await imageWidth(header));
+            expect(await imageWidth(footer)).toBeLessThan(await imageWidth(header));
           }
         } else {
           expect(left.right).toBeLessThan(center.x);

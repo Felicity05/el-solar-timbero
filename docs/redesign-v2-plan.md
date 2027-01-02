@@ -184,21 +184,35 @@ Suggested commit — `feat: configure door pricing per event`
 
 Suggested commit — `refactor: refine registration layouts and share attendee fields`
 
-### Phase 6 — Remaining states
+### Phase 5 — Remaining states
 
 **Priority: high before release. Effort: medium.**
 
-- [ ] Free RSVP, validation errors, success and duplicate RSVP.
-- [ ] Ticket success, duplicate purchase with or without a saved credential, and standalone admission card.
-- [ ] Sold out, not yet on sale, sales closed, no upcoming events, unknown event and discovery failure.
-- [ ] Preparing payment, processing, delayed confirmation, payment failure, retry and expired reservation.
-- [ ] Preserve useful error messages, support information, keyboard focus and a clear next action in each state.
+- [x] Free RSVP, validation errors, success and duplicate RSVP.
+- [x] Complete the confirmation, existing ticket, receipt, email, download and calendar work detailed below. Mobile wallet passes are planned for Phase 7.
+- [x] Sold out, not yet on sale, sales closed, no upcoming events, unknown event and discovery failure.
+- [x] Preparing payment, processing, delayed confirmation, payment failure, retry and expired reservation.
+- [x] Preserve useful error messages, support information, keyboard focus and a clear next action in each state.
 
 **Exit check** — Every state has a usable layout, and no screen offers an unavailable action or exposes another attendee’s ticket.
 
 Suggested commit — `feat: align public event and confirmation states with V2`
 
-### Phase 7 — Regression testing and release
+#### Ticket confirmation, receipt and calendar
+
+Use the supplied “New purchase / Already purchased” Malecón night mockup for both states at every width. Budget 20–32 engineering hours for this ticket work, including tests. Estimates assume one developer, the existing ticket infrastructure and usable artwork. Allow another 3–6 hours if the night scene needs to be prepared separately.
+
+- [x] **Confirmation and recovery (6–9 hours).** Update [TicketResult](../src/components/tickets/TicketResult.tsx) and the [ticket page](../src/app/tickets/[token]/page.tsx). Use a navy night waterfront with palms, a red classic car, gold accents and “¡Nos vemos en El Solar!” in script. On desktop, position status, message and actions to the left and the receipt to the right. On mobile stack the status, receipt, full-width Save Ticket, calendar and home links, then the artwork. Keep the shared site header and footer. Put Back to home in the ticket header on desktop.
+- [x] Use “Ticket confirmed” for new purchases and “Existing ticket” for recovered purchases. Keep [TicketConfirmation](../src/components/tickets/TicketConfirmation.tsx) recovery and the duplicate redirect. A duplicate without a valid credential gets email, saved-link and support guidance only. Never issue another ticket or expose a code or save action based on the duplicate flag alone.
+- [x] Verify promotion eligibility from the original order before showing the separate $15 Guantanamera SMS gift-card strip. The [ticket snapshot migration](../supabase/migrations/20261231163000_ticket_gift_card_snapshot.sql) returns a boolean flag. Older deployments hide the strip when the flag is absent. Expose only the minimum required information. Use neutral email guidance unless send status is known. Preserve complimentary tickets, historical prices and fractional amounts.
+- [x] **Receipt and QR (5–8 hours).** Share one receipt data model and design across [TicketCard](../src/components/tickets/TicketCard.tsx), standalone view, email and download. Include cream paper, Havana artwork, logo, event name, local date and hours, venue/address, perforations, “Show at the door”, QR, readable ticket code, admit-one line, admission type, actual price and torn edge. Keep the standalone card free of site navigation.
+- [x] Preserve the exact existing QR payload ending in `?view=card`, error correction M and at least four clear modules on every side. Use solid navy `#0c303b` on solid paper `#f3e3bd` with no artwork behind the QR. Keep existing ticket links and check-in validation unchanged.
+- [x] **Email and Save Ticket (4–7 hours).** Render one high-resolution PNG on the server with local fonts and artwork. Embed the full receipt in [ticket email](../src/lib/tickets/email.ts) and serve the same design as a private download. Link the entire receipt, including the QR code, and the bold uppercase “OPEN YOUR TICKET” link to the same standalone receipt page. Show the downloadable PNG there. Keep the confirmation, admission instructions, refund policy and link in both HTML and plain text so the ticket stays accessible when images are blocked. Keep event details and the ticket code on the receipt only. Preserve email retries and duplicate-send protection. Avoid public caching, third-party renderers and tokens in filenames. Offer open/share on mobile where direct download is limited.
+- [x] **Add to calendar (2–4 hours).** Offer an [iCalendar file](https://www.rfc-editor.org/rfc/rfc5545) for Apple Calendar and Outlook, plus a prefilled Google Calendar link. Use actual start and end instants, venue timezone, address, event title and stable public event UID. Test midnight and daylight saving boundaries. Exclude ticket tokens, codes and attendee information. No calendar account access or ongoing sync.
+- [ ] Apply the ticket snapshot migration to hosted testing and confirm eligibility with a paid test order. Include it in the production migration review before release.
+- [ ] **Verification (3–4 hours).** Exercise new, recovered, missing-credential, invalid and complimentary tickets, with and without promotions. Compare desktop and mobile screenshots. Verify email rendering, offline download and calendar import. Decode each QR to the original URL and test physical phone scans, printed copies and repeat check-in rejection with disposable tickets.
+
+### Phase 6 — Regression testing and release
 
 **Priority: release gate.** Run relevant checks after each milestone and the complete suite before merging.
 
@@ -223,6 +237,16 @@ npm run test:e2e
 **Exit check** — All required CI jobs pass, the responsive review is complete, and existing tickets remain usable. Record any unresolved limitations before requesting deployment.
 
 Suggested commit — `test: cover V2 registration, checkout and responsive layouts`
+
+### Phase 7 — V2.1 Feature Improvements
+
+#### Mobile wallet passes
+
+Schedule this work after the V2 release. Budget 18–30 additional engineering hours, excluding enrollment and provider review time. Keep Save Ticket available throughout. Use native pass templates with matching branding and the same admission credential. Wallet passes are independent of Apple Pay and Google Pay.
+
+- [ ] **[Apple Wallet](https://developer.apple.com/wallet/get-started/) (8–12 hours).** Confirm Apple Developer access, register the pass type and provision its signing certificate. Generate a signed event-ticket `.pkpass` on the server. Offer the official badge on supported devices and test saving and scanning on iPhone. Document certificate renewal.
+- [ ] **[Google Wallet](https://developers.google.com/wallet/tickets/events/web) (8–14 hours).** Set up an issuer and service account, create an event ticket class and per-ticket object, sign the save link on the server, test in demo mode and obtain publishing access. Test saving and scanning on Android.
+- [ ] **Shared verification (2–4 hours).** Keep signing credentials server-only, separate testing and production, validate ticket access before issuance, reuse stable pass IDs on repeat saves and hide unsupported actions. Verify offline display and server-side rejection of invalid or already-used tickets. Live pass updates and revocation notifications are outside this estimate.
 
 ## Development and rollback notes
 

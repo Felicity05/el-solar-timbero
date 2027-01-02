@@ -13,7 +13,13 @@ test("server email embeds the existing QR credential once; Gmail failures never 
       "-e",
       `
     import assert from 'node:assert/strict';
-    import QRCode from 'qrcode';
+    import jsQR from 'jsqr';
+    import sharp from 'sharp';
+    async function decode(buffer){
+      const {data,info}=await sharp(buffer).ensureAlpha().raw().toBuffer({resolveWithObject:true});
+      assert.equal(info.width,868);
+      return jsQR(new Uint8ClampedArray(data),info.width,info.height)?.data;
+    }
     import nodemailer from 'nodemailer';
     import {deliverTicketEmail,ticketEmailMessage,ticketEmailFrom} from './src/lib/tickets/email.ts';
     const token='a'.repeat(64),url='https://elsolartimbero.com/tickets/'+token+'?view=card';
@@ -25,21 +31,25 @@ test("server email embeds the existing QR credential once; Gmail failures never 
     assert.throws(()=>ticketEmailFrom('sender@example.com','Name\\r\\nBcc:evil@example.com'));
     const message=await ticketEmailMessage(ticket,'sender@example.com');
     assert.equal(message.to.address,'snapshot@example.com');
-    for(const text of ['El Solar Timbero',"You're in!",'General Admission','$10','EST-123456ABCDEF','All ticket sales are final and non-refundable.','December 30, 2027','8:00 PM EST','Test venue','LOCAL ONLY address']) assert.ok(message.text.includes(text),text);
-    assert.ok(message.html.includes('LOCAL ONLY &lt;Ticket Event&gt;'));
-    assert.ok(message.html.includes('cid:ticket-qr@elsolartimbero'));
-    assert.ok(message.html.includes('href="'+url+'"'));
+    for(const body of [message.text,message.html]){
+      for(const detail of ['LOCAL ONLY',ticket.ticket_code,'Ticket code:',ticket.ticket_type,'$10','December 30, 2027','8:00 PM EST',ticket.venue_name,ticket.venue_address]) assert.ok(!body.includes(detail),detail);
+      for(const text of ['El Solar Timbero',"You're in!",'OPEN YOUR TICKET','one admission.','All ticket sales are final and non-refundable.']) assert.ok(body.includes(text),text);
+    }
+    assert.equal(message.html.split('href="'+url+'"').length-1,2);
+    assert.ok(message.html.includes('><img src="cid:ticket-qr@elsolartimbero"'));
+    assert.ok(message.html.includes('font-size:24px;font-weight:bold'));
+    for(const text of ['one admission.','All ticket sales are final and non-refundable.'])assert.ok(message.html.includes('<strong style="color:#790503">'+text+'</strong>'));
     assert.ok(message.text.includes(url));
     assert.equal(message.attachments.length,1);
-    assert.deepEqual(message.attachments[0].content,await QRCode.toBuffer(url,{type:'png',width:560,margin:4,errorCorrectionLevel:'M'}));
+    assert.equal(await decode(message.attachments[0].content),url);
     assert.equal(message.html.includes(ticket.recipient),false);
     const transport=nodemailer.createTransport({streamTransport:true,buffer:true});
     const mime=await transport.sendMail(message);
     assert.match(mime.message.toString(),/Content-ID: <ticket-qr@elsolartimbero>/);
     const gift=await ticketEmailMessage({...ticket,amount_cents:0},'sender@example.com');
     assert.ok(gift.text.includes('Your complimentary ticket is confirmed.'));
-    assert.ok(gift.text.includes('Complimentary'));assert.ok(!gift.text.includes('Your ticket purchase is confirmed.'));
-    assert.deepEqual(gift.attachments[0].content,message.attachments[0].content,'same ticket token produces the same QR');
+    assert.ok(!gift.text.includes('Your ticket purchase is confirmed.'));
+    assert.equal(await decode(gift.attachments[0].content),url,'same ticket token produces the same QR');
     let claimed=false,sent=false,emails=0,fail=false;const logs=[];
     console.error=(...args)=>logs.push(args.join(' '));
     global.fetch=async(input,init)=>{

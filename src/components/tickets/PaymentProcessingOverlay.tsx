@@ -72,9 +72,9 @@ export default function PaymentProcessingOverlay({ stage, stalled = false, onRet
         }}
         aria-labelledby="payment-processing-title"
         aria-describedby="payment-processing-description"
-        className="paper-surface border-primary text-navy mobile:p-5 w-full max-w-xl rounded-md border-2 p-7 text-center shadow-2xl outline-none"
+        className="bg-paper border-dark-primary text-navy mobile:p-5 w-full max-w-xl border-4 p-7 text-center shadow-[8px_8px_var(--color-navy)] outline-none"
       >
-        <h2 id="payment-processing-title" className="font-heading mobile:text-4xl text-5xl uppercase">
+        <h2 id="payment-processing-title" className="font-serif text-dark-primary mobile:text-3xl text-4xl">
           Processing payment
         </h2>
         <p id="payment-processing-description" className="mt-5 text-lg">

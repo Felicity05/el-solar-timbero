@@ -3,6 +3,7 @@ import type { RsvpEvent } from "@/lib/rsvp/rsvp-event";
 import EventResultLayout from "@/components/event/EventResultLayout";
 import EventResultCard from "@/components/event/EventResultCard";
 import InstagramLink from "@/components/shared/InstagramLink";
+import { outlinedButtonStyle } from "@/components/shared/button-styles";
 import Link from "next/link";
 
 export default function RsvpResult({ kind, event }: { event: RsvpEvent; kind: "success" | "duplicate" | "closed" }) {
@@ -52,7 +53,7 @@ export default function RsvpResult({ kind, event }: { event: RsvpEvent; kind: "s
         </p>
         <p className="mobile:text-[16px] mx-auto max-w-115 text-[18px] leading-[1.4]">
           If you think this is a mistake,{" "}
-          <a className="underline underline-offset-[3px]" href="https://www.instagram.com/elsolartimbero/" target="_blank" rel="noopener noreferrer">
+          <a className="underline underline-offset-[3px]" href="https://www.instagram.com/el_solar_timbero/" target="_blank" rel="noopener noreferrer">
             contact us on Instagram
           </a>
           .
@@ -62,7 +63,6 @@ export default function RsvpResult({ kind, event }: { event: RsvpEvent; kind: "s
   }
   return (
     <EventResultLayout
-      closed={closed}
       titleId={closed ? "rsvp-title" : "result-title"}
       lang={success ? "es" : "en"}
       subtitleLang={closed ? "es" : undefined}
@@ -73,7 +73,7 @@ export default function RsvpResult({ kind, event }: { event: RsvpEvent; kind: "s
         closed && (
           <div className="mb-8">
             <p className="font-heading mobile:text-[25px] text-[31px] leading-[1.1] uppercase">Stay tuned for the next one!</p>
-            <p className="mobile:text-[16px] mx-auto mt-3 max-w-115 text-[18px] leading-[1.4]">Follow @elsolartimbero on Instagram for upcoming events.</p>
+            <p className="mobile:text-[16px] mx-auto mt-3 max-w-115 text-[18px] leading-[1.4]">Follow @el_solar_timbero on Instagram for upcoming events.</p>
             <InstagramLink className="text-navy mt-5" />
           </div>
         )
@@ -83,10 +83,7 @@ export default function RsvpResult({ kind, event }: { event: RsvpEvent; kind: "s
         {!closed && (
           <>
             {/* A full navigation resets the in-page form state. */}
-            <Link
-              className="print-brush font-heading text-surface mobile:min-w-60 mobile:text-[25px] mt-6.75 inline-flex min-h-15 min-w-67.5 cursor-pointer items-center justify-center gap-7 rounded-none px-6 pt-3.25 pb-3.75 text-center text-[30px] leading-[1.1] font-bold tracking-[.09em] uppercase hover:[--print-color:var(--color-primary-hover)] disabled:opacity-[.72]"
-              href="/"
-            >
+            <Link className={`${outlinedButtonStyle} mt-5 mb-2 inline-flex px-6 py-2 text-xl`} href="/">
               {success ? "Back to home" : "View event"}
             </Link>
           </>

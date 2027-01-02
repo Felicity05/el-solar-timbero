@@ -13,14 +13,14 @@ export const GuantanameraLogoLink = ({ styling, footer = false }: { styling?: st
       >
         Venue & <br /> Sponsor{" "}
       </p>
-      <Link href={"https://guantanamerany.com/"} target="_blank" rel="noopener noreferrer" className={footer ? "mobile:w-22 w-[min(13.5vw,216px)]" : "mobile:w-22"}>
+      <Link href={"https://guantanamerany.com/"} target="_blank" rel="noopener noreferrer" className={footer ? "mobile:w-18 w-[min(10vw,136px)]" : "mobile:w-22"}>
         <Image
           src={footer ? "/artwork/guantanamera_logo_this.png" : "/artwork/timbero/guanta_logo1.png"}
           alt={"Guantanamera Cuban Bar & Restaurant"}
           className={footer ? "h-auto w-full filter-[brightness(1.8)_hue-rotate(12deg)]" : styling}
           width={footer ? 1236 : 120}
           height={footer ? 1029 : 120}
-          sizes={footer ? "(max-width: 640px) 88px, (max-width: 1600px) 13.5vw, 216px" : "(max-width: 640px) 106px, 176px"}
+          sizes={footer ? "(max-width: 640px) 72px, (max-width: 1360px) 10vw, 136px" : "(max-width: 640px) 106px, 176px"}
           preload={!footer}
         />
       </Link>

@@ -289,6 +289,7 @@ createServer(async (req, res) => {
       JSON.stringify(
         o
           ? {
+              gift_card_included: o.gift_card_disclaimer_accepted === true,
               status: o.status,
               ticket_code: o.ticket_code ?? null,
               ticket_status: ticketStatus(o),

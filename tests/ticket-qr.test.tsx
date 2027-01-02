@@ -23,20 +23,11 @@ test("ticket renders one sharp QR with only its opaque URL and branded admission
   const html = renderToStaticMarkup(<TicketCard ticket={ticket} />);
   assert.equal((html.match(/aria-label="Ticket QR code"/g) ?? []).length, 1);
   assert.equal((html.match(/class="event-date /g) ?? []).length, 1);
-  assert.ok(html.includes("8–11 PM"));
+  assert.ok(html.includes("8PM – 11PM"));
   assert.ok(!html.includes("FREE.99"));
   assert.ok(html.includes(`href="${ticket.ticket_url}?view=card"`));
-  for (const text of [
-    ticket.event_name,
-    ticket.venue_name,
-    ticket.ticket_code,
-    "General Admission",
-    "$10",
-    "Present this QR code at the door.",
-    "Each ticket is valid for one admission.",
-    "Save or screenshot your ticket.",
-  ])
-    assert.ok(html.replace(/<[^>]*>/g, "").includes(text));
+  for (const text of [ticket.event_name, ticket.venue_name, ticket.ticket_code, "General Admission", "$10", "Show at the door", "Admit one", "#0c303b", "#f3e3bd"])
+    assert.ok(html.includes(text), text);
   const other = renderToStaticMarkup(<TicketCard ticket={{ ...ticket, ticket_url: `https://example.test/tickets/${"b".repeat(64)}` }} />);
   assert.notEqual(html.match(/<svg[^>]*aria-label="Ticket QR code"[\s\S]*?<\/svg>/)?.[0], other.match(/<svg[^>]*aria-label="Ticket QR code"[\s\S]*?<\/svg>/)?.[0]);
   assert.ok(!new URL(ticket.ticket_url).search);

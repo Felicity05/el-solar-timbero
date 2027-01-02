@@ -179,9 +179,9 @@ export default function TicketPurchaseForm({ slug, disclaimerVersion, currency, 
             void cancelPurchase();
           }}
           aria-labelledby="reservation-expired-title"
-          className="bg-paper text-navy border-primary fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-lg rounded-lg border-2 p-7 text-center shadow-xl"
+          className="bg-paper text-navy border-dark-primary fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-lg border-4 p-7 text-center shadow-[8px_8px_var(--color-navy)]"
         >
-          <h2 id="reservation-expired-title" className="font-heading text-3xl uppercase">
+          <h2 id="reservation-expired-title" className="font-serif text-dark-primary text-3xl">
             Timer expired
           </h2>
           <button

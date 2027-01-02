@@ -7,7 +7,7 @@ export default function InstagramLink({ className = "", footer = false }: Instag
   return (
     <a
       className={`flex w-fit flex-col items-start text-left min-[320px]:mx-auto min-[320px]:items-center min-[320px]:text-center ${
-        footer ? "mobile:gap-1 mobile:text-[13px] gap-2 underline-offset-4 hover:underline [&>svg]:size-[clamp(36px,4.8vw,76px)]" : `group min-h-12 gap-3 text-[14px] leading-[1.3] ${className}`
+        footer ? "mobile:gap-1 mobile:text-[13px] gap-2 underline-offset-4 hover:underline [&>svg]:size-[clamp(28px,3vw,42px)]" : `group min-h-12 gap-3 text-[14px] leading-[1.3] ${className}`
       }`}
       href="https://www.instagram.com/el_solar_timbero/"
       target="_blank"

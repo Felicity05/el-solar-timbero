@@ -1,6 +1,77 @@
-import { test, expect, type Page } from "@playwright/test";
+import sharp from "sharp";
+import jsQR from "jsqr";
+import { test, expect, type Page, type APIRequestContext } from "@playwright/test";
 import Stripe from "stripe";
 import { captureState } from "./screenshots";
+
+async function readQr(image: Buffer) {
+  const { data, info } = await sharp(image).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  return jsQR(new Uint8ClampedArray(data), info.width, info.height)?.data;
+}
+
+async function verifyTicketActions(page: Page, request: APIRequestContext, confirmedTicketUrl: string) {
+  const save = page.getByRole("link", { name: "Save Ticket", exact: true });
+  await expect(save).toBeVisible();
+  await expect(page.getByText(/Your .* Guantanamera Gift Card/i)).toHaveCount(0);
+  const qr = page.getByRole("img", { name: "Ticket QR code", exact: true });
+  expect(await readQr(await qr.screenshot())).toBe(`${confirmedTicketUrl}?view=card`);
+  const png = await request.get(`${confirmedTicketUrl}/receipt`);
+  expect(await readQr(await png.body())).toBe(`${confirmedTicketUrl}?view=card`);
+  expect(png.headers()["content-type"]).toBe("image/png");
+  expect(png.headers()["cache-control"]).toContain("no-store");
+  expect(png.headers()["content-disposition"]).toContain("el-solar-ticket.png");
+  if (await page.evaluate(() => matchMedia("(pointer: coarse)").matches)) {
+    await page.evaluate(() => {
+      Object.defineProperties(navigator, {
+        canShare: { value: () => true },
+        share: {
+          value: async ({ files }: ShareData) => {
+            const file = files?.[0];
+            if (file?.type === "image/png" && file.size > 0) document.body.dataset.sharedTicket = file.name;
+          },
+        },
+      });
+    });
+    await save.click();
+    await expect(page.locator("body")).toHaveAttribute("data-shared-ticket", "el-solar-ticket.png");
+  } else {
+    const download = page.waitForEvent("download");
+    await save.click();
+    expect((await download).suggestedFilename()).toBe("el-solar-ticket.png");
+  }
+  await page.getByText("Add to Calendar", { exact: true }).click();
+  await expect(page.getByRole("link", { name: /Google Calendar/ })).toHaveAttribute("href", /^https:\/\/calendar.google.com/);
+  await page.getByRole("heading", { name: "Ticket confirmed" }).click();
+  await expect(page.getByRole("link", { name: /Google Calendar/ })).toBeHidden();
+  await page.getByText("Add to Calendar", { exact: true }).click();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("summary")).toBeFocused();
+  await expect(page.getByRole("link", { name: "Back to Home", exact: true })).toHaveAttribute("href", "/");
+  const ics = await (await request.get(`${confirmedTicketUrl}/calendar`)).text();
+  expect(ics).toContain("DTSTART:20261231T010000Z");
+  expect(ics).not.toContain(confirmedTicketUrl.split("/").pop());
+  expect((await request.get("/tickets/invalid/receipt")).status()).toBe(404);
+}
+
+async function fulfillTestOrder(request: APIRequestContext, intent: Record<string, unknown>, deliveries = 1) {
+  const payload = JSON.stringify({
+    id: "evt_browser_success",
+    type: "payment_intent.succeeded",
+    livemode: false,
+    data: { object: { ...intent, status: "succeeded", amount_received: 1000 } },
+  });
+  const signature = new Stripe("sk_test_fixture").webhooks.generateTestHeaderString({
+    payload,
+    secret: "whsec_fixture",
+  });
+  for (let i = 0; i < deliveries; i++) {
+    const response = await request.post("/api/stripe/webhook", {
+      data: payload,
+      headers: { "Content-Type": "application/json", "stripe-signature": signature },
+    });
+    expect(response.status()).toBe(200);
+  }
+}
 
 // Deliberate browser-side Stripe.js test double. It never simulates a real card
 // payment. Real SDK/server/webhook/DB behavior is covered separately.
@@ -94,23 +165,7 @@ test("ticket CTA stays on page; styled $10 form initializes once and embeds Paym
     await navigation;
     await route.continue();
   });
-  const payload = JSON.stringify({
-    id: "evt_browser_success",
-    type: "payment_intent.succeeded",
-    livemode: false,
-    data: { object: { ...state.intents[0], status: "succeeded", amount_received: 1000 } },
-  });
-  const signature = new Stripe("sk_test_fixture").webhooks.generateTestHeaderString({
-    payload,
-    secret: "whsec_fixture",
-  });
-  for (let i = 0; i < 2; i++) {
-    const response = await request.post("/api/stripe/webhook", {
-      data: payload,
-      headers: { "Content-Type": "application/json", "stripe-signature": signature },
-    });
-    expect(response.status()).toBe(200);
-  }
+  await fulfillTestOrder(request, state.intents[0], 2);
   await expect
     .poll(async () => {
       const emailState = await (await request.get("http://127.0.0.1:54329/ticket-state")).json();
@@ -122,7 +177,7 @@ test("ticket CTA stays on page; styled $10 form initializes once and embeds Paym
   await expect(page.locator('[role="dialog"] [aria-current="step"]')).toContainText("Ticket ready");
   await captureState(page, info, "ticket-ready-overlay");
   releaseNavigation();
-  await expect(page.getByRole("heading", { name: "You're in!", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Ticket confirmed", exact: true })).toBeVisible();
   await expect(page.getByRole("banner")).toHaveCount(1);
   await expect(page.getByRole("contentinfo")).toHaveCount(1);
   await expect(page.getByRole("main")).toHaveAttribute("id", "main");
@@ -130,14 +185,15 @@ test("ticket CTA stays on page; styled $10 form initializes once and embeds Paym
   await expect(page.locator('a[href="#ticket-purchase"]')).toBeHidden();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(page.getByText(/^EST-[A-F0-9]{12}$/)).toBeVisible();
-  await expect(page.getByText("Save or screenshot your ticket.")).toBeVisible();
+  await expect(page.getByText(/Save it now for easy check-in at the door/)).toBeVisible();
   await expect(page.getByRole("img", { name: "Ticket QR code", exact: true })).toHaveCount(1);
   await expect(page.locator(".event-date")).toHaveCount(1);
   await expect(page.locator(".event-date time")).toHaveAttribute("datetime", "2026-12-30");
   await expect(page.locator(".event-location").first()).toHaveText("$10");
   const confirmedTicketUrl = page.url();
+  await verifyTicketActions(page, request, confirmedTicketUrl);
   await page.goto(`${confirmedTicketUrl}?status=duplicate`);
-  await expect(page.getByRole("heading", { name: "You already have a ticket!", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Existing ticket", exact: true })).toBeVisible();
   await expect(page.locator('a[href="#ticket-purchase"]')).toBeHidden();
   await expect(page.getByRole("img", { name: "Ticket QR code", exact: true })).toHaveCount(1);
   await page.goto(confirmedTicketUrl);
@@ -146,7 +202,12 @@ test("ticket CTA stays on page; styled $10 form initializes once and embeds Paym
   await expect(ticketLink).toHaveAttribute("href", /\/tickets\/[a-f0-9]{64}\?view=card$/);
   await ticketLink.click();
   await expect(page.getByRole("img", { name: "Ticket QR code", exact: true })).toHaveCount(1);
-  await expect(page.getByText("Present this QR code at the door.")).toBeVisible();
+  const standalone = page.getByRole("img", { name: "Ticket QR code", exact: true });
+  await expect(standalone).toBeVisible();
+  const src = await standalone.getAttribute("src");
+  const downloaded = await request.get(`${confirmedTicketUrl}/receipt`);
+  expect(Buffer.from(src!.split(",")[1], "base64").equals(await downloaded.body())).toBe(true);
+  await expect(page.getByText("Show at the door")).toBeAttached();
   await expect(page.getByRole("banner")).toHaveCount(0);
   await expect(page.getByRole("contentinfo")).toHaveCount(0);
   await expect(page.getByRole("main")).toHaveCount(1);
@@ -154,7 +215,7 @@ test("ticket CTA stays on page; styled $10 form initializes once and embeds Paym
   await captureState(page, info, "ticket-individual-page");
   await page.goto("/?event=browser-ticket-event");
   await fillTicket(page);
-  await expect(page.getByRole("heading", { name: "You already have a ticket!", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Existing ticket", exact: true })).toBeVisible();
   await expect(page.getByRole("img", { name: "Ticket QR code", exact: true })).toHaveCount(1);
   await expect(page.locator(".event-date")).toHaveCount(1);
   await expect(page.locator(".event-date time")).toHaveAttribute("datetime", "2026-12-30");
@@ -267,6 +328,7 @@ test("already purchased without browser credential shows event details but no ti
   await expect(page.locator(".event-location").first()).toHaveText("$10");
   await expect(page.getByRole("img", { name: "Ticket QR code", exact: true })).toHaveCount(0);
   await expect(page.getByText(/^EST-[A-F0-9]{12}$/)).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Save Ticket", exact: true })).toHaveCount(0);
   await captureState(page, info, "ticket-already-purchased-without-credential");
 });
 
@@ -410,6 +472,15 @@ test("ticket gift-card offer requires acknowledgment before creating an order or
   expect(state.orders[0].disclaimer_version).toBe("2026-10-26-ticket-gift-card-v1");
   expect(state.intents[0].amount).toBe(1000);
   await captureState(page, info, "ticket-gift-card-offer");
+  await page.getByRole("button", { name: "Buy Now", exact: true }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await fulfillTestOrder(request, state.intents[0]);
+  await expect(page.getByRole("heading", { name: "Your $15 Guantanamera gift card" })).toBeVisible();
+  await captureState(page, info, "ticket-confirmed-gift");
+  await page.goto(`${page.url()}?status=duplicate`);
+  await expect(page.getByRole("heading", { name: "Existing ticket" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Your $15 Guantanamera gift card" })).toBeVisible();
+  await captureState(page, info, "ticket-existing-gift");
 });
 
 test("attendee details remain editable after card loads and reuse the same pending payment", async ({ page, request }) => {

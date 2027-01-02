@@ -200,6 +200,7 @@ export async function readPurchase(slug: string, credential: string): Promise<Pu
 const ticketDisplaySchema = purchaseSchema.omit({ status: true, ticket_status: true }).extend({
   ticket_token: z.string().regex(/^[a-f0-9]{64}$/),
   ticket_code: z.string(),
+  gift_card_included: z.boolean().optional(),
 });
 export async function readTicket(token: string): Promise<TicketDisplay | null> {
   if (!/^[a-f0-9]{64}$/.test(token)) return null;

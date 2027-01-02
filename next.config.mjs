@@ -1,10 +1,22 @@
+const receiptFiles = [
+  "./node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-700-normal.woff2",
+  "./node_modules/@fontsource/orelega-one/files/orelega-one-latin-400-normal.woff2",
+  "./public/artwork/timbero/el_solar_timbero_logo.png",
+  "./public/artwork/homepage-havana-scene-v2.png",
+];
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   experimental: {
     agentUpgrade: "security",
   },
-  // SMTP uses Node networking; keep Nodemailer on the native server runtime.
-  serverExternalPackages: ["nodemailer"],
+  outputFileTracingIncludes: {
+    "/api/stripe/webhook": receiptFiles,
+    "/tickets/**/*": receiptFiles,
+    "/admin/**/*": receiptFiles,
+  },
+  // Node handles SMTP and Fontkit's file-relative assets.
+  serverExternalPackages: ["nodemailer", "fontkit"],
   async headers() {
     return [
       { source: "/admin/:path*", headers: [

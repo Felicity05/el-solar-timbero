@@ -21,11 +21,16 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
             code: "UNKNOWN",
           });
     return (
-      <main className="paper-surface m-auto mx-auto max-w-5xl p-10">
-        <h1 className="font-heading text-4xl">Events temporarily unavailable</h1>
-        <p className="mt-4">We couldn’t load upcoming events. Please try again shortly.</p>
-        <p className="mt-3 text-sm">{diagnosticReference(failure).trim()}</p>
-      </main>
+      <SiteLayout page="home" centerContent>
+        <section className="text-navy w-full p-10 text-center">
+          <h1 className="text-dark-primary font-serif text-4xl">Events temporarily unavailable</h1>
+          <p className="mt-4">We couldn’t load upcoming events. Please try again shortly.</p>
+          <p className="mt-3 text-sm">{diagnosticReference(failure).trim()}</p>
+          <a className="mt-5 inline-block underline" href={requested ? `/?event=${encodeURIComponent(Array.isArray(requested) ? requested[0] : requested)}` : "/"}>
+            Try again
+          </a>
+        </section>
+      </SiteLayout>
     );
   }
 

@@ -24,6 +24,7 @@ export type PurchaseStatus = {
 };
 
 export type TicketDisplay = {
+  gift_card_included?: boolean;
   ticket_code: string;
   ticket_url: string;
   event_name: string;

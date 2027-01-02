@@ -1,6 +1,7 @@
 import "server-only";
 import nodemailer, { type SendMailOptions } from "nodemailer";
-import QRCode from "qrcode";
+import { renderReceipt } from "./render-receipt";
+import { receipt } from "./receipt";
 import { z } from "zod";
 import { ticketRpc, ticketFailure } from "./server";
 import { ticketUrl } from "./config";
@@ -25,14 +26,11 @@ const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (character) => (
 export async function ticketEmailMessage(input: unknown, from: string | { name: string; address: string }): Promise<SendMailOptions> {
   const ticket = emailTicketSchema.parse(input);
   // The very same canonical URL/token used by the website, never another credential.
-  const url = `${ticketUrl(ticket.ticket_token)}?view=card`;
-  const date = new Intl.DateTimeFormat("en-US", { dateStyle: "full", timeZone: "UTC" }).format(new Date(`${ticket.event_date}T12:00:00Z`));
-  const time = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZoneName: "short", timeZone: ticket.timezone });
-  const hours = `${time.format(new Date(ticket.starts_at))} – ${time.format(new Date(ticket.ends_at))}`;
+  const display = { ...ticket, ticket_url: ticketUrl(ticket.ticket_token) };
+  const { url } = receipt(display);
+  const href = escapeHtml(url);
   const complimentary = ticket.amount_cents === 0;
   const confirmation = complimentary ? "Your complimentary ticket is confirmed." : "Your ticket purchase is confirmed.";
-  const price = complimentary ? "Complimentary" : new Intl.NumberFormat("en-US", { style: "currency", currency: ticket.currency, maximumFractionDigits: 0 }).format(ticket.amount_cents / 100);
-  const details = [ticket.event_name, date, hours, ticket.venue_name, ticket.venue_address, `${ticket.ticket_type} · ${price}`, `Ticket code: ${ticket.ticket_code}`];
   return {
     from: typeof from === "string" ? { name: "El Solar Timbero", address: from } : from,
     to: { address: ticket.recipient, name: "" },
@@ -40,23 +38,26 @@ export async function ticketEmailMessage(input: unknown, from: string | { name: 
     text: [
       "El Solar Timbero",
       `You're in! ${confirmation}`,
-      ...details,
       "Present this QR code at the door.",
       "Each ticket is valid for one admission.",
       "Save this email or screenshot your ticket.",
       "All ticket sales are final and non-refundable.",
-      `Open your ticket: ${url}`,
+      `OPEN YOUR TICKET: ${url}`,
     ].join("\n\n"),
-    html: `<div style="background:#f6efdf;color:#182c3a;padding:28px;font-family:Georgia,serif;text-align:center;max-width:600px;margin:auto;border:1px solid #9a8266">
-<h1 style="color:#a52a2a">El Solar Timbero</h1><h2>You're in!</h2><p>${confirmation}</p>
-${details.map((detail) => `<p>${escapeHtml(detail)}</p>`).join("\n")}
-<img src="cid:ticket-qr@elsolartimbero" width="280" height="280" alt="Your ticket QR code" style="display:block;width:100%;max-width:280px;height:auto;margin:24px auto;background:white" />
-<p>Present this QR code at the door.</p><p>Each ticket is valid for one admission.</p><p>Save this email or screenshot your ticket.</p>
-<p><a style="color:#a52a2a" href="${escapeHtml(url)}">Open your ticket</a></p><p><strong>All ticket sales are final and non-refundable.</strong></p></div>`,
+    html: `<div style="background:#0c303b;color:#f3e3bd;padding:28px;font-family:Georgia,serif;text-align:center;max-width:600px;margin:auto;border:1px solid #9a8266">
+<h1 style="color:#f8d085">El Solar Timbero</h1><h2>You're in!</h2><p>${confirmation}</p>
+<a href="${href}" style="display:block;max-width:434px;margin:24px auto"><img src="cid:ticket-qr@elsolartimbero" width="434" alt="Open your admission ticket and QR code" style="display:block;width:100%;height:auto;border:0" /></a>
+<div style="background-color:#f3e3bd;color:#0c303b;padding:12px 16px">
+<p>Present this QR code at the door.</p>
+<p>Each ticket is valid for <strong style="color:#790503">one admission.</strong></p>
+<p>Save this email or screenshot your ticket.</p>
+<p><a href="${href}" style="display:inline-block;background-color:#0c303b;color:#f8d085;padding:12px 20px;font-size:24px;font-weight:bold;text-decoration:underline">OPEN YOUR TICKET</a></p>
+<p><strong style="color:#790503">All ticket sales are final and non-refundable.</strong></p>
+</div></div>`,
     attachments: [
       {
-        filename: "el-solar-ticket-qr.png",
-        content: await QRCode.toBuffer(url, { type: "png", width: 560, margin: 4, errorCorrectionLevel: "M" }),
+        filename: "el-solar-ticket.png",
+        content: await renderReceipt(display),
         contentType: "image/png",
         cid: "ticket-qr@elsolartimbero",
         contentDisposition: "inline",

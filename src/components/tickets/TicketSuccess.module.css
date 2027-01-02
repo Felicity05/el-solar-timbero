@@ -1,0 +1,205 @@
+.night {
+  position: relative;
+  isolation: isolate;
+  background:
+    linear-gradient(#012432df, #012432df),
+    url("/artwork/ink-grain.svg") #012432;
+  color: var(--color-surface);
+  border-top: 4px double var(--color-light-gold);
+}
+.night::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url("/artwork/palm-leaves-right.png") right top / min(23vw, 320px) auto no-repeat;
+  opacity: 0.14;
+}
+.scene {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: min(70%, 860px);
+  aspect-ratio: 1.5;
+  z-index: -1;
+  mask-image: linear-gradient(transparent 8%, black 48%), linear-gradient(to left, transparent, black 18%);
+  mask-composite: intersect;
+}
+.layout {
+  max-width: 1160px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(37vw, 434px);
+  grid-template-rows: auto 1fr;
+  gap: 30px 5%;
+  padding: 42px 36px;
+}
+.stub {
+  grid-area: 1/2/3;
+  align-self: start;
+}
+.copy {
+  padding-top: 48px;
+  font-size: clamp(17px, 1.65vw, 22px);
+  font-weight: 600;
+  text-shadow: 0 2px 4px #001924;
+}
+.copy h1 {
+  font-size: 18px;
+}
+.copy p[lang] {
+  font-size: clamp(32px, 4vw, 54px);
+  line-height: 1.15;
+  margin: 28px 0 18px;
+  font-weight: 400;
+}
+.actions {
+  display: flex;
+  gap: 18px 36px;
+  align-items: center;
+  flex-wrap: wrap;
+  align-self: start;
+  font-size: 18px;
+  font-weight: 700;
+  padding-bottom: 290px;
+}
+.actions :focus-visible {
+  outline-color: var(--color-light-gold);
+}
+.save,
+.actions summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.save {
+  background: var(--color-light-gold);
+  color: var(--color-navy);
+  outline: 2px solid var(--color-primary);
+  outline-offset: -7px;
+  padding: 10px 30px;
+  font: 24px var(--font-orelega-one);
+  box-shadow: 4px 4px var(--color-muted);
+}
+.save:hover {
+  background: var(--color-light-yellow);
+  transform: scale(1.05);
+  transition: transform 0.2s ease-in-out;
+}
+.save:focus-visible {
+  outline-offset: 4px;
+}
+.actions details {
+  position: relative;
+}
+.actions summary {
+  cursor: pointer;
+  color: var(--color-light-gold);
+  border-bottom: 2px solid currentColor;
+  padding-bottom: 2px;
+  text-shadow: 2px 2px 0 var(--color-muted);
+}
+.actions summary:hover,
+.actions summary:focus-visible {
+  color: var(--color-light-paper);
+}
+.actions summary::-webkit-details-marker {
+  display: none;
+}
+.actions details div {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  background: var(--color-paper);
+  color: var(--color-navy);
+  width: max-content;
+  border-radius: 5px;
+  padding: 6px;
+  box-shadow: 4px 4px var(--color-muted);
+}
+.actions details a {
+  display: block;
+  padding: 9px;
+  text-decoration: none;
+}
+.actions details a:focus-visible {
+  outline-color: var(--color-navy);
+}
+.actions details a:hover {
+  text-decoration: underline;
+}
+
+@media (min-width: 1001px) {
+  .stub {
+    transform: translateX(25px);
+  }
+
+  .copy {
+    transform: translateX(10px);
+  }
+
+  .actions{
+    transform: translateX(10px);
+  }
+}
+
+@media (max-width: 1000px) {
+  .actions {
+    gap: 20px;
+    font-size: 16px;
+    padding-bottom: 180px;
+  }
+  .save {
+    font-size: 21px;
+    width: 100%;
+  }
+  .layout {
+    padding: 36px 4%;
+    grid-template-columns: 1fr 43%;
+  }
+  .copy h1 {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 760px) {
+  .layout {
+    display: flex;
+    flex-direction: column;
+    max-width: 482px;
+    padding: 32px 20px 54vw;
+    gap: 15px;
+  }
+  .copy {
+    padding: 0;
+    text-align: center;
+    font-size: 15px;
+    line-height: 1.25;
+  }
+  .copy h1 {
+    justify-content: center;
+    font-size: 14px;
+  }
+  .copy p[lang] {
+    margin: 9px 0 5px;
+    font-size: clamp(24px, 8vw, 39px);
+  }
+  .stub {
+    width: 100%;
+  }
+  .scene {
+    width: 100%;
+    mask-image: linear-gradient(transparent 7%, black 48%);
+  }
+  .actions {
+    width: 100%;
+    padding: 0;
+    justify-content: space-around;
+    font-size: clamp(13px, 4vw, 17px);
+    gap: 14px 6px;
+  }
+  .actions summary {
+    gap: 6px;
+  }
+}

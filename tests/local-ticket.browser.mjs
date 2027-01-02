@@ -167,7 +167,7 @@ try {
     return_url: `${url}/ticket/return?event=${slug}`,
   });
   await page.goto(`${url}/ticket/return?event=${slug}`);
-  await page.getByRole("heading", { name: "You're in!", exact: true }).waitFor({ timeout: 60000 });
+  await page.getByRole("heading", { name: "Ticket confirmed", exact: true }).waitFor({ timeout: 60000 });
   assert.equal(await sql(`select count(*) from public.tickets t join public.events e on e.id=t.event_id where e.slug='${slug}'`), "1");
   const saved = JSON.parse(await sql(`select row_to_json(o)::text from public.orders o join public.events e on e.id=o.event_id where e.slug='${slug}'`));
   const intent = await stripe.paymentIntents.retrieve(saved.stripe_payment_intent_id);
@@ -179,10 +179,10 @@ try {
   await page.getByRole("img", { name: "Ticket QR code", exact: true }).waitFor();
   assert.equal(await page.getByRole("img", { name: "Ticket QR code", exact: true }).count(), 1);
   const firstTicketUrl = await page.getByRole("link", { name: "Open your ticket", exact: true }).getAttribute("href");
-  assert.equal(firstTicketUrl, `${url}/tickets/${ticket.ticket_token}`);
+  assert.equal(firstTicketUrl, `${url}/tickets/${ticket.ticket_token}?view=card`);
   const publicPage = await browser.newPage();
   assert.equal((await publicPage.goto(firstTicketUrl)).status(), 200);
-  await publicPage.getByText(ticket.ticket_code, { exact: true }).waitFor();
+  await publicPage.getByText(ticket.ticket_code, { exact: true }).waitFor({state:"attached"});
   assert.equal(await publicPage.getByRole("img", { name: "Ticket QR code", exact: true }).count(), 1);
   assert.equal(await publicPage.getByText("local-ticket@example.com", { exact: true }).count(), 0);
   assert.equal(await publicPage.getByText(phone, { exact: true }).count(), 0);
@@ -221,7 +221,7 @@ try {
   await attendee(phone);
   await page
     .getByRole("heading", {
-      name: "You already have a ticket",
+      name: "Existing ticket",
       exact: true,
     })
     .waitFor();
@@ -248,7 +248,7 @@ try {
   await attendee(phone);
   await page
     .getByRole("heading", {
-      name: "You already have a ticket",
+      name: "Existing ticket",
       exact: true,
     })
     .waitFor();
@@ -261,7 +261,7 @@ try {
     return_url: `${url}/ticket/return?event=${slug}`,
   });
   await page.goto(`${url}/ticket/return?event=${slug}`);
-  await page.getByRole("heading", { name: "You're in!", exact: true }).waitFor({ timeout: 60000 });
+  await page.getByRole("heading", { name: "Ticket confirmed", exact: true }).waitFor({ timeout: 60000 });
   const secondTicketUrl = await page.getByRole("link", { name: "Open your ticket", exact: true }).getAttribute("href");
   assert.notEqual(secondTicketUrl, firstTicketUrl);
   assert.equal(await sql(`select count(distinct ticket_token) from public.tickets where event_id='${saved.event_id}'`), "2");

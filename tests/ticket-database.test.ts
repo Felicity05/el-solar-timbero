@@ -226,6 +226,9 @@ test("ticket display reads require opaque credentials, expose no attendee data a
     const display = await byToken(before.ticket_token);
     assert.ok(display);
     assert.equal(display.ticket_token, before.ticket_token);
+    assert.equal(display.gift_card_included,false);
+    await db.query("update public.orders set gift_card_disclaimer_accepted=true,disclaimer_version='2026-10-26-ticket-gift-card-v1' where id=$1",[o.order_id]);
+    assert.equal((await byToken(before.ticket_token))?.gift_card_included,true);
     assert.equal((await purchase()).ticket_token, before.ticket_token);
     for (const field of [
       "name",

@@ -20,7 +20,7 @@ export default function SiteLayout({ children, page, eventAction, centerContent 
       <a href="#main" className="bg-surface absolute -top-25 left-4 z-30 px-5 py-3 focus:top-4">
         Skip to content
       </a>
-      <SiteHeader showEventCta={isHome && !!eventAction} ticketed={eventAction === "ticketed"} />
+      <SiteHeader ticketPage={!isHome} showEventCta={isHome && !!eventAction} ticketed={eventAction === "ticketed"} />
       <main id="main" className={centerContent ? "flex flex-1 items-center justify-center" : undefined}>
         {children}
       </main>

@@ -1,19 +1,17 @@
 "use client";
 import { useEffect } from "react";
 import { formatEventPrice } from "@/lib/events/format-event";
+import { outlinedButtonStyle } from "@/components/shared/button-styles";
 import Link from "next/link";
 import type { RsvpEvent } from "@/lib/rsvp/rsvp-event";
 import type { TicketDisplay } from "@/lib/tickets/types";
 import EventResultLayout from "@/components/event/EventResultLayout";
 import EventResultCard from "@/components/event/EventResultCard";
-import TicketCard from "./TicketCard";
+import TicketSuccess from "./TicketSuccess";
 
-type TicketResultProps = {
-  kind: "success" | "duplicate" | "closed" | "sold_out" | "not_started" | "unavailable";
-  ticket?: TicketDisplay;
-  event?: RsvpEvent;
-  message?: string;
-};
+type TicketResultProps =
+  | { kind: "success" | "duplicate"; ticket: TicketDisplay; event?: never; message?: never }
+  | { kind: "duplicate" | "closed" | "sold_out" | "not_started" | "unavailable"; ticket?: never; event?: RsvpEvent; message?: string };
 
 export default function TicketResult({ kind, ticket, event, message }: TicketResultProps) {
   useEffect(() => {
@@ -21,15 +19,11 @@ export default function TicketResult({ kind, ticket, event, message }: TicketRes
     window.scrollTo({ top: 0, behavior: "instant" });
   }, [kind]);
 
-  let title = (
-    <>
-      <span className="print-ink-text text-navy">You&apos;re</span>
-      <br />
-      <span className="print-ink-text text-primary">in!</span>
-    </>
-  );
-  let subtitle = "Your ticket has been confirmed.";
-  let description = "¡Nos vemos en El Solar!";
+  if (ticket) return <TicketSuccess ticket={ticket} existing={kind === "duplicate"} />;
+
+  let title;
+  let subtitle;
+  let description;
 
   if (kind === "duplicate") {
     title = (
@@ -40,7 +34,7 @@ export default function TicketResult({ kind, ticket, event, message }: TicketRes
       </>
     );
     subtitle = "You're already on the list. ¡Nos vemos en El Solar!";
-    description = message ?? "Your existing ticket is shown below.";
+    description = message ?? "Check your email or use your saved ticket link.";
   } else if (kind === "closed") {
     title = (
       <>
@@ -86,13 +80,9 @@ export default function TicketResult({ kind, ticket, event, message }: TicketRes
 
   return (
     <EventResultLayout title={title} subtitle={subtitle} description={description && <p className="mobile:text-[16px] mx-auto max-w-115 text-[18px] leading-[1.4]">{description}</p>}>
-      {ticket && <TicketCard ticket={ticket} />}
-      {!ticket && event && <EventResultCard name={event.name} event={event} showAdmission={kind !== "closed" && kind !== "sold_out"} />}
+      {event && <EventResultCard name={event.name} event={event} showAdmission={kind !== "closed" && kind !== "sold_out"} />}
       {kind !== "closed" && (
-        <Link
-          className="print-brush font-heading text-surface mobile:min-w-60 mobile:text-[25px] mt-6.75 inline-flex min-h-15 min-w-67.5 items-center justify-center px-6 pt-3.25 pb-3.75 text-[30px] uppercase"
-          href="/"
-        >
+        <Link className={`${outlinedButtonStyle} mt-5 mb-2 inline-flex px-6 py-2 text-xl`} href="/">
           Back to home
         </Link>
       )}
